@@ -7,6 +7,7 @@
 export const SITE = "https://mediachef.app";
 const RELEASES = "https://github.com/Kom1sh/mediachef/releases/latest";
 const GITHUB = "https://github.com/Kom1sh/mediachef";
+const TELEGRAM = "https://t.me/mediachefapp";
 const NOTICE = "https://github.com/Kom1sh/mediachef/blob/main/NOTICE.md";
 // Почта, а не форма на GitHub: от регистрации на GitHub человек, пришедший по
 // рекомендации ассистента, отказывается чаще, чем пишет письмо. Адрес живёт на
@@ -15,7 +16,7 @@ const NOTICE = "https://github.com/Kom1sh/mediachef/blob/main/NOTICE.md";
 export const FEEDBACK_EMAIL = "hello@mediachef.app";
 const FEEDBACK = `mailto:${FEEDBACK_EMAIL}`;
 
-export const LINKS = { releases: RELEASES, github: GITHUB, notice: NOTICE, feedback: FEEDBACK };
+export const LINKS = { releases: RELEASES, github: GITHUB, telegram: TELEGRAM, notice: NOTICE, feedback: FEEDBACK };
 
 /**
  * Автор программы и сайта. Один адрес, одно имя и один `@id` на весь сайт:

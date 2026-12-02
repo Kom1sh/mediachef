@@ -181,6 +181,7 @@ export function footerFor(locale: Locale, page: PageId): readonly NavGroup[] {
       // в закрывающем блоке страницы. Первой в колонке — до этой строки уйти
       // с сайта с вопросом было некуда, только в репозиторий.
       { label: FEEDBACK_EMAIL, href: LINKS.feedback, ext: true },
+      { label: "Telegram", href: LINKS.telegram, ext: true },
       { label: u.sourceCode, href: LINKS.github, ext: true },
       { label: u.notice, href: LINKS.notice, ext: true },
       { label: u.license, href: "https://www.gnu.org/licenses/gpl-3.0.html", ext: true },
