@@ -1,0 +1,37 @@
+name: Publish a Telegram post
+
+on:
+  workflow_dispatch:
+    inputs:
+      post:
+        description: Plain text for @mediachefapp, including any public links
+        type: string
+        required: true
+      validate_only:
+        description: Check the post and bot without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'Kom1sh/mediachef' && github.ref == 'refs/heads/main' && github.actor == 'Kom1sh' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Send the requested post
+        env:
+          MEDIACHEF_TELEGRAM_BOT_TOKEN: ${{ secrets.MEDIACHEF_TELEGRAM_BOT_TOKEN }}
+          MEDIACHEF_TELEGRAM_TEXT: ${{ inputs.post }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+        run: |
+          if [ "$VALIDATE_ONLY" = true ]; then
+            python3 scripts/announce-release.py --validate-post
+          else
+            python3 scripts/announce-release.py --publish-post
+          fi
