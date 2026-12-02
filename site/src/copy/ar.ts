@@ -174,11 +174,8 @@ export const ui = {
     footProduct: "المنتج",
     footGuides: "أدلة",
     footDownload: "تنزيل",
-    footProject: "المشروع",
+    footContacts: "التواصل",
     footBlurb: `مطبخ وسائط مجاني لنظام macOS وWindows وLinux. ‏FFmpeg ${FACTS.ffmpeg} وwhisper.cpp ${FACTS.whisper} مضمّنان داخل التنزيل — لا شيء تثبّته على حدة.`,
-    license: "رخصة GPL-3.0",
-    notice: "ما هو مضمّن — NOTICE.md",
-    sourceCode: "الكود المصدري على GitHub",
     releases: "كل الإصدارات",
     langLabel: "اللغة",
     // Подпись на схеме окна приложения в hero.

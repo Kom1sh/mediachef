@@ -1,9 +1,9 @@
 ---
-// Подвал: колонка бренда плюс четыре колонки ссылок из footerFor().
+// Подвал: бренд, три колонки навигации и контакты.
 // В колонке «Скачать» — прямые ссылки на файлы релиза с их весом.
 import Flag from "./Flag.astro";
 import { footerFor, UI } from "../nav";
-import { T, FACTS, AUTHOR, authorName, LOCALES, LOCALE_META, pathFor, type Locale, type PageId } from "../content";
+import { T, FACTS, FEEDBACK_EMAIL, LINKS, AUTHOR, authorName, LOCALES, LOCALE_META, pathFor, type Locale, type PageId } from "../content";
 
 interface Props { locale: Locale; page: PageId }
 const { locale, page } = Astro.props;
@@ -42,6 +42,18 @@ const cols = footerFor(locale, page);
         </ul>
       </nav>
     ))}
+
+    <nav class="foot-col" aria-label={u.footContacts}>
+      <p class="foot-col-h">{u.footContacts}</p>
+      <ul>
+        <li><a href={LINKS.feedback}>{FEEDBACK_EMAIL}</a></li>
+      </ul>
+      <a class="foot-social-link" href={LINKS.telegram} aria-label="MediaChef · Telegram" title="Telegram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.8 3.2 2.7 10.6c-.7.3-.7 1.3.1 1.5l4.8 1.5 2 5.2c.2.5.8.6 1.2.2l2.7-2.5 4.4 3.3c.6.4 1.4.1 1.5-.6l3.5-15c.2-.7-.5-1.3-1.1-1ZM9.1 13.2l9.1-6.1-7.5 7.7-.5 2.8-1.1-4.4Z"/>
+        </svg>
+      </a>
+    </nav>
   </div>
 
   {/* Языки списком, а не одной ссылкой: с десятью локалями подвал — самое

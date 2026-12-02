@@ -1,7 +1,7 @@
 // Навигация и футер: один источник для шапки, бургера и подвала. Добавили
 // посадочную — дописали строку сюда, и она появилась во всех трёх местах.
 // Сам список страниц для sitemap.xml берётся из ROUTES в content.ts.
-import { CATALOG, FACTS, FEEDBACK_EMAIL, LINKS, T, pathFor, type Locale, type PageId } from "./content";
+import { CATALOG, FACTS, LINKS, T, pathFor, type Locale, type PageId } from "./content";
 import { GUIDES, guidesIn } from "./guides";
 
 /** Прямая ссылка на файл релиза: качается сразу, без похода на страницу GitHub. */
@@ -174,17 +174,6 @@ export function footerFor(locale: Locale, page: PageId): readonly NavGroup[] {
     { label: u.footDownload, items: [
       ...DOWNLOADS.map((d) => ({ label: d.label(u), href: d.href, note: d.size, ext: true })),
       { label: u.releases, href: LINKS.releases, ext: true },
-    ] },
-    { label: u.footProject, items: [
-      // Сам адрес, а не фраза «сообщить о проблеме»: в подвале его читают
-      // глазами и копируют руками, а приглашение написать уже стоит выше,
-      // в закрывающем блоке страницы. Первой в колонке — до этой строки уйти
-      // с сайта с вопросом было некуда, только в репозиторий.
-      { label: FEEDBACK_EMAIL, href: LINKS.feedback, ext: true },
-      { label: "Telegram", href: LINKS.telegram, ext: true },
-      { label: u.sourceCode, href: LINKS.github, ext: true },
-      { label: u.notice, href: LINKS.notice, ext: true },
-      { label: u.license, href: "https://www.gnu.org/licenses/gpl-3.0.html", ext: true },
     ] },
   ];
 }
