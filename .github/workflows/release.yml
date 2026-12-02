@@ -360,3 +360,24 @@ jobs:
         with:
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           files: latest.json
+
+  telegram:
+    needs: updater
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+    concurrency:
+      group: telegram-release-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Announce the release in Telegram
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEDIACHEF_TELEGRAM_BOT_TOKEN: ${{ secrets.MEDIACHEF_TELEGRAM_BOT_TOKEN }}
+        run: python3 scripts/announce-release.py
