@@ -173,11 +173,8 @@ export const ui = {
     footProduct: "产品",
     footGuides: "指南",
     footDownload: "下载",
-    footProject: "项目",
+    footContacts: "联系方式",
     footBlurb: `面向 macOS、Windows 和 Linux 的免费媒体厨房。FFmpeg ${FACTS.ffmpeg} 和 whisper.cpp ${FACTS.whisper} 都在下载包内——不需要另外安装任何东西。`,
-    license: "许可证 GPL-3.0",
-    notice: "包里有什么 — NOTICE.md",
-    sourceCode: "GitHub 上的源代码",
     releases: "全部版本",
     langLabel: "语言",
     // Подпись на схеме окна приложения в hero.

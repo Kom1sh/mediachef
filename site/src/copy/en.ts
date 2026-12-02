@@ -181,11 +181,8 @@ export const ui = {
     footProduct: "Product",
     footGuides: "Guides",
     footDownload: "Download",
-    footProject: "Project",
+    footContacts: "Contact",
     footBlurb: `A free media kitchen for macOS, Windows and Linux. FFmpeg ${FACTS.ffmpeg} and whisper.cpp ${FACTS.whisper} ship inside the download — nothing to install separately.`,
-    license: "License GPL-3.0",
-    notice: "What is bundled — NOTICE.md",
-    sourceCode: "Source code on GitHub",
     releases: "All releases",
     langLabel: "Language",
     // Подпись на схеме окна приложения в hero.

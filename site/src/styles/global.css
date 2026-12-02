@@ -486,6 +486,18 @@ footer { background: var(--card-2); border-top: 1px solid var(--line); color: va
 .foot-blurb { margin-top: 14px; max-width: 32em; font-size: 0.9rem; }
 .foot-chips { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .foot-chips .chip { background: var(--card); font-size: 0.76rem; }
+.foot-social-link {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-start: 16px;
+  border-radius: 50%;
+  background: #087caa;
+  color: #fff;
+}
+.foot-social-link:hover { background: #056487; }
+.foot-social-link:focus-visible { border-radius: 50%; }
 .foot-col-h {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;

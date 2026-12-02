@@ -175,16 +175,8 @@ export function footerFor(locale: Locale, page: PageId): readonly NavGroup[] {
       ...DOWNLOADS.map((d) => ({ label: d.label(u), href: d.href, note: d.size, ext: true })),
       { label: u.releases, href: LINKS.releases, ext: true },
     ] },
-    { label: u.footProject, items: [
-      // Сам адрес, а не фраза «сообщить о проблеме»: в подвале его читают
-      // глазами и копируют руками, а приглашение написать уже стоит выше,
-      // в закрывающем блоке страницы. Первой в колонке — до этой строки уйти
-      // с сайта с вопросом было некуда, только в репозиторий.
+    { label: u.footContacts, items: [
       { label: FEEDBACK_EMAIL, href: LINKS.feedback, ext: true },
-      { label: "Telegram", href: LINKS.telegram, ext: true },
-      { label: u.sourceCode, href: LINKS.github, ext: true },
-      { label: u.notice, href: LINKS.notice, ext: true },
-      { label: u.license, href: "https://www.gnu.org/licenses/gpl-3.0.html", ext: true },
     ] },
   ];
 }

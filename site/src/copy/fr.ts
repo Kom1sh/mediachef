@@ -173,11 +173,8 @@ export const ui = {
     footProduct: "Produit",
     footGuides: "Guides",
     footDownload: "Télécharger",
-    footProject: "Projet",
+    footContacts: "Contact",
     footBlurb: `Une cuisine média gratuite pour macOS, Windows et Linux. FFmpeg ${FACTS.ffmpeg} et whisper.cpp ${FACTS.whisper} sont inclus dans le téléchargement — rien à installer à part.`,
-    license: "Licence GPL-3.0",
-    notice: "Ce qui est embarqué — NOTICE.md",
-    sourceCode: "Code source sur GitHub",
     releases: "Toutes les versions",
     langLabel: "Langue",
     // Подпись на схеме окна приложения в hero.
