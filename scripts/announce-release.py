@@ -5,11 +5,12 @@ import json
 import os
 import re
 import sys
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
 CHANNEL = "mediachefapp"
+BOT = "mediachefappbot"
 INSTALLERS = (".dmg", ".exe", ".AppImage", ".deb", ".zip")
 
 
@@ -43,15 +44,10 @@ def github(path, payload=None):
         raise RuntimeError("Could not read the GitHub API response.") from None
 
 
-def send_message(token, text):
+def telegram(token, method, payload):
     try:
         result = request_json(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            {
-                "chat_id": f"@{CHANNEL}",
-                "text": text,
-                "link_preview_options": {"is_disabled": True},
-            },
+            f"https://api.telegram.org/bot{token}/{method}", payload,
         )
     except HTTPError as error:
         if 400 <= error.code < 500:
@@ -62,13 +58,43 @@ def send_message(token, text):
             if response.get("ok") is False:
                 raise DeliveryError(f"Telegram rejected the request (HTTP {error.code}).", rejected=True) from None
         raise DeliveryError(f"Telegram delivery is uncertain (HTTP {error.code}).") from None
-    except (URLError, OSError, ValueError):
-        raise DeliveryError("Telegram delivery is uncertain. Check the channel before retrying.") from None
+    except (OSError, ValueError):
+        raise DeliveryError(f"Telegram {method} did not return a readable response.") from None
 
-    message_id = result.get("result", {}).get("message_id")
-    if result.get("ok") is not True or not isinstance(message_id, int):
-        raise DeliveryError("Telegram returned an unexpected response. Check the channel before retrying.")
+    if result.get("ok") is not True or not isinstance(result.get("result"), dict):
+        raise DeliveryError(f"Telegram {method} returned an unexpected response.")
+    return result["result"]
+
+
+def send_message(token, text):
+    result = telegram(token, "sendMessage", {
+        "chat_id": f"@{CHANNEL}",
+        "text": text,
+        "link_preview_options": {"is_disabled": True},
+    })
+    message_id = result.get("message_id")
+    if not isinstance(message_id, int):
+        raise DeliveryError("Telegram returned no message ID. Check the channel before retrying.")
     return f"https://t.me/{CHANNEL}/{message_id}"
+
+
+def check_bot():
+    token = os.environ.get("MEDIACHEF_TELEGRAM_BOT_TOKEN")
+    if not token:
+        raise RuntimeError("The MEDIACHEF_TELEGRAM_BOT_TOKEN Actions secret is missing.")
+
+    bot = telegram(token, "getMe", {})
+    if bot.get("username", "").lower() != BOT:
+        raise RuntimeError("The Telegram token belongs to a different bot.")
+    member = telegram(token, "getChatMember", {"chat_id": f"@{CHANNEL}", "user_id": bot["id"]})
+    if member.get("status") != "administrator" or not member.get("can_post_messages"):
+        raise RuntimeError(f"The bot lacks permission to post in @{CHANNEL}.")
+
+    allowed = {"can_be_edited", "can_manage_chat", "can_post_messages"}
+    extra = sorted(key for key, value in member.items() if key.startswith("can_") and value and key not in allowed)
+    if extra:
+        raise RuntimeError(f"The bot has unexpected channel permissions: {', '.join(extra)}.")
+    print(f"@{bot['username']} can publish to @{CHANNEL}.")
 
 
 def latest_status(commit_path, context):
@@ -84,7 +110,7 @@ def latest_status(commit_path, context):
 
 def announce():
     tag = os.environ.get("GITHUB_REF_NAME", "")
-    if os.environ.get("GITHUB_REF_TYPE") != "tag" or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+    if os.environ.get("GITHUB_REF_TYPE") != "tag" or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
         print("Only stable release tags are announced.")
         return
 
@@ -135,6 +161,9 @@ def announce():
 
 if __name__ == "__main__":
     try:
-        announce()
+        if sys.argv[1:] == ["--check"]:
+            check_bot()
+        else:
+            announce()
     except (DeliveryError, RuntimeError) as error:
         sys.exit(str(error))
