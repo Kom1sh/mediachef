@@ -1,7 +1,7 @@
 // Навигация и футер: один источник для шапки, бургера и подвала. Добавили
 // посадочную — дописали строку сюда, и она появилась во всех трёх местах.
 // Сам список страниц для sitemap.xml берётся из ROUTES в content.ts.
-import { CATALOG, FACTS, FEEDBACK_EMAIL, LINKS, T, pathFor, type Locale, type PageId } from "./content";
+import { CATALOG, FACTS, LINKS, T, pathFor, type Locale, type PageId } from "./content";
 import { GUIDES, guidesIn } from "./guides";
 
 /** Прямая ссылка на файл релиза: качается сразу, без похода на страницу GitHub. */
@@ -174,9 +174,6 @@ export function footerFor(locale: Locale, page: PageId): readonly NavGroup[] {
     { label: u.footDownload, items: [
       ...DOWNLOADS.map((d) => ({ label: d.label(u), href: d.href, note: d.size, ext: true })),
       { label: u.releases, href: LINKS.releases, ext: true },
-    ] },
-    { label: u.footContacts, items: [
-      { label: FEEDBACK_EMAIL, href: LINKS.feedback, ext: true },
     ] },
   ];
 }

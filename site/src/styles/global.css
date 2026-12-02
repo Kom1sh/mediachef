@@ -504,11 +504,11 @@ footer { background: var(--card-2); border-top: 1px solid var(--line); color: va
   color: var(--ink-2); margin-bottom: 12px;
 }
 .foot-col ul { list-style: none; display: grid; gap: 7px; }
-.foot-col a {
+.foot-col ul a {
   color: var(--ink-2); text-decoration: none; font-size: 0.9rem;
   display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
 }
-.foot-col a:hover { color: var(--basil); }
+.foot-col ul a:hover { color: var(--basil); }
 .foot-note { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.68rem; }
 .foot-bottom {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
