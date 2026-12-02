@@ -97,6 +97,22 @@ def check_bot():
     print(f"@{bot['username']} can publish to @{CHANNEL}.")
 
 
+def publish_post(validate_only=False):
+    text = os.environ.get("MEDIACHEF_TELEGRAM_TEXT", "").strip()
+    if not 1 <= len(text) <= 4096:
+        raise RuntimeError("The Telegram post must contain 1 to 4096 characters.")
+
+    if validate_only:
+        check_bot()
+        print(f"Validated a {len(text)}-character post. Nothing was published.")
+        return
+
+    token = os.environ.get("MEDIACHEF_TELEGRAM_BOT_TOKEN")
+    if not token:
+        raise RuntimeError("The MEDIACHEF_TELEGRAM_BOT_TOKEN Actions secret is missing.")
+    print(f"Published in Telegram: {send_message(token, text)}")
+
+
 def latest_status(commit_path, context):
     for page in range(1, 21):
         statuses = github(f"{commit_path}/statuses?per_page=100&page={page}")
@@ -161,9 +177,16 @@ def announce():
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] == ["--check"]:
-            check_bot()
-        else:
-            announce()
+        match sys.argv[1:]:
+            case []:
+                announce()
+            case ["--check"]:
+                check_bot()
+            case ["--publish-post"]:
+                publish_post()
+            case ["--validate-post"]:
+                publish_post(validate_only=True)
+            case _:
+                raise RuntimeError("Unknown command.")
     except (DeliveryError, RuntimeError) as error:
         sys.exit(str(error))

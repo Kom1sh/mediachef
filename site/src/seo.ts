@@ -56,7 +56,7 @@ export function organizationLd() {
       // обратное, отговаривала писать восемь языков из десяти.
       availableLanguage: [...LOCALES],
     },
-    sameAs: [LINKS.github],
+    sameAs: [LINKS.github, LINKS.telegram],
     founder: { "@id": AUTHOR.id },
   };
 }
