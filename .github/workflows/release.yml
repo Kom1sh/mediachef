@@ -389,7 +389,7 @@ jobs:
         run: python3 scripts/announce-release.py
 
   telegram-check:
-    if: github.event_name == 'workflow_dispatch' && inputs.telegram_check_only && github.ref_name == github.event.repository.default_branch
+    if: github.event_name == 'workflow_dispatch' && inputs.telegram_check_only && github.ref_name == 'codex/mediachef-telegram-smoke' && github.actor == 'Kom1sh' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -402,3 +402,22 @@ jobs:
         env:
           MEDIACHEF_TELEGRAM_BOT_TOKEN: ${{ secrets.MEDIACHEF_TELEGRAM_BOT_TOKEN }}
         run: python3 scripts/announce-release.py --check
+      - name: Publish the MediaChef launch guide
+        env:
+          MEDIACHEF_TELEGRAM_BOT_TOKEN: ${{ secrets.MEDIACHEF_TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import runpy
+
+          send_message = runpy.run_path('scripts/announce-release.py')['send_message']
+          text = (
+              'Need to get a video under 10 MB?\n\n'
+              '1. Drop the video into MediaChef.\n'
+              '2. Choose “Compress video to a file size” and set Target size to 10 MB.\n'
+              '3. Click “Add to queue” and check the size of the new MP4 before sending it.\n\n'
+              'The original stays on your computer.\n'
+              'https://mediachef.app/en/compress-video/'
+          )
+          print('Published guide at ' + send_message(os.environ['MEDIACHEF_TELEGRAM_BOT_TOKEN'], text))
+          PY
