@@ -1,10 +1,5 @@
 #!/usr/bin/env pwsh
 # Windows ships FFmpeg and FFprobe as sidecars. Cargo links whisper.cpp into MediaChef.
-$ErrorActionPreference = 'Stop' PowerShell превращает любую строчку в
-# stderr в terminating error, и безобидное предупреждение cmake уронило бы шаг.
-# Поэтому вывод cmake идёт прямо в лог джобы (в bash-близнецах он в файле, а тут
-# читать его всё равно негде, кроме этого же лога), а код возврата проверяется
-# руками через $LASTEXITCODE.
 $ErrorActionPreference = 'Stop'
 # Set-Location меняет каталог ТОЛЬКО для командлетов PowerShell; .NET-методы
 # ([IO.File]::…) продолжают смотреть в рабочий каталог процесса. Поэтому и
@@ -33,17 +28,13 @@ $FfmpegArchiveSha = 'ec9db2cda1f5894ab95446076ad8bf49379db4b53c02e778ad3b49adf91
 $FfmpegBinSha = 'daeea959fd6a400eec29bf1ede560962e92546ec31fe5f60ccdc076a4c3db3fa'
 $FfprobeBinSha = 'fe3a94d2b2899191234870d95e85fd2bcc9c0cee830e7d8d78fcea8a2375155f'
 
-
-
 # Проверка платформы через $env:OS, а не через $IsWindows: последний существует
 # только в PowerShell Core (6+), и под Windows PowerShell 5.1 скрипт отказался бы
 # работать на совершенно правильной машине.
 if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
   throw "этот скрипт — для windows x86_64 (тут $env:OS/$env:PROCESSOR_ARCHITECTURE); на других платформах сайдкары берут scripts/fetch-sidecars.sh (mac) и scripts/fetch-sidecars-linux.sh"
 }
-foreach ($tool in 'curl.exe') {
-  if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "нужен $tool" }
-}
+if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) { throw "нужен curl.exe" }
 # Именно этот tar, а не любой из PATH: bsdtar из System32 читает zip, GNU tar из
 # Git for Windows — нет. Есть в Windows начиная с 10/1803 и во всех образах
 # windows-latest.
