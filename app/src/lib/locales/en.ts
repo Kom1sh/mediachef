@@ -99,6 +99,7 @@ export const dict = {
   // replaces carries a `no_speech` marker, and the raw text stays one click away
   // under the summary.
   noSpeech: "No speech detected in the file",
+  windowsAppControl: "Windows App Control blocked a MediaChef component. On a managed PC, contact your IT administrator.",
 
   // ── Settings ─────────────────────────────────────────────────────────────
   loadingSettings: "Loading settings…",

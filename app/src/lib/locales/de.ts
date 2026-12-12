@@ -69,6 +69,7 @@ export const dict: Dict = {
   cancelDownload: "Download abbrechen",
   cancelHint: "Der Abbruch greift beim nächsten Lesevorgang des Downloads — bis zu 30 s, wenn die Verbindung weg ist.",
   noSpeech: "Keine Sprache in der Datei erkannt",
+  windowsAppControl: "Die Windows-Anwendungssteuerung hat eine MediaChef-Komponente blockiert. Wende dich auf einem verwalteten PC an deine IT-Administration.",
 
   loadingSettings: "Einstellungen werden geladen…",
   optSystem: "Wie im System",

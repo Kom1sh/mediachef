@@ -16,6 +16,15 @@ pub fn humanize(stderr_tail: &str) -> Option<String> {
     // language by watching for the same marker.
     let msg = if s.starts_with("no_speech:") {
         "No speech detected in the file."
+    } else if s.lines().next().is_some_and(|line| {
+        // Win32 ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION. Check the spawn
+        // message, since engine output can contain arbitrary file names.
+        ["spawn: ", "whisper spawn: ", "ffprobe spawn: "]
+            .iter()
+            .any(|prefix| line.starts_with(prefix))
+            && line.ends_with(" (os error 4551)")
+    }) {
+        "Windows App Control blocked a MediaChef component. On a managed PC, contact your IT administrator."
     } else if s.contains("invalid data found") {
         "The file looks corrupted or is not a media file."
     // Two ways to run out of room, one sentence. `no space left` is ffmpeg's own
@@ -96,6 +105,23 @@ pub fn humanize(stderr_tail: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn maps_windows_application_control_spawn_errors() {
+        for prefix in ["whisper spawn: ", "spawn: ", "ffprobe spawn: "] {
+            let detail = format!(
+                "{prefix}An Application Control policy has blocked this file. (os error 4551)\n"
+            );
+            assert!(humanize(&detail)
+                .unwrap()
+                .starts_with("Windows App Control"));
+        }
+        assert!(humanize(
+            "ffmpeg exited with code 1\nspawn: example input (os error 4551): Invalid data found"
+        )
+        .unwrap()
+        .contains("corrupted"));
+    }
 
     #[test]
     fn maps_known_errors() {

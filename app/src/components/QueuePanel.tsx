@@ -19,22 +19,13 @@ const STATUS_KEY: Record<JobView["status"], TKey> = {
   error: "st_error", cancelled: "st_cancelled",
 };
 
-/** The one Rust-side failure the card says in the user's own language (Ruling
- *  W3-4 — every error gets a marker in wave 4; until then the rest stay English).
- *
- *  `run_whisper` fails a transcription with no words in it as `no_speech: …`, and
- *  `error_detail` is where that marker survives: `errors::humanize` has already
- *  turned `error` into the English sentence, so testing that field too was testing
- *  a string that by construction never carries the marker.
- *
- *  The marker has to be at the *head* of the text, not merely somewhere in it:
- *  `error_detail` ends in engine output that quotes the user's file name, and a
- *  clip called `no_speech.mp4` that failed to decode must not be told it has no
- *  speech in it.
- *
- *  Only the summary line is swapped: the status word stays "error" (nothing was
- *  produced) and the raw log stays one click away underneath. */
-const isNoSpeech = (j: JobView) => (j.error_detail ?? "").startsWith("no_speech:");
+/** Match the application's failure message before any engine log output. */
+function errorSummaryKey(detail: string): TKey | undefined {
+  if (detail.startsWith("no_speech:")) return "noSpeech";
+  if (/^(?:(?:whisper|ffprobe) )?spawn: [^\r\n]* \(os error 4551\)(?:\r?\n|$)/.test(detail)) {
+    return "windowsAppControl";
+  }
+}
 
 /** Waiting or working — the two states a card can still leave on its own, and what
  *  the header counter counts. */
@@ -72,6 +63,7 @@ export function JobCard({
   const t = useT();
   const Status = STATUS_ICON[j.status];
   const Kind = KIND_ICON[j.kind];
+  const summaryKey = errorSummaryKey(j.error_detail ?? "");
   // Both waiting states show the bar, and `done` keeps it: a full basil
   // track is the difference between "finished" and "the card stopped
   // updating". `error` and `cancelled` have no bar to be honest about —
@@ -152,7 +144,7 @@ export function JobCard({
       {j.status === "error" && (
         <details className="mt-1.5">
           <summary className="cursor-pointer text-xs font-medium text-tomato">
-            {isNoSpeech(j) ? t("noSpeech") : (j.error ?? t("failed"))}
+            {summaryKey ? t(summaryKey) : (j.error ?? t("failed"))}
           </summary>
           {/* The engine's own words, in mono because they are output and
               not prose — `text-ink` at 11px on `card-2`, the smallest

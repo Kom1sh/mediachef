@@ -55,6 +55,17 @@ const card = (over: Partial<JobView> = {}, locale: Locale = "en") =>
   );
 
 describe("JobCard", () => {
+  it("explains the reported Windows App Control block in Arabic and keeps the log", () => {
+    const detail = "whisper spawn: An Application Control policy has blocked this file. (os error 4551)";
+    const markup = card(
+      { status: "error", error: "The bundled Whisper engine is missing or damaged", error_detail: detail },
+      "ar",
+    );
+    expect(markup).toContain(DICTS.ar.windowsAppControl);
+    expect(markup).toContain(detail);
+    expect(markup).not.toContain("missing or damaged");
+  });
+
   /* Ruling W3-4's whole point: whisper heard nothing, and the person reading the card
      is told so in their own language. Rust answers with an English sentence plus a
      `no_speech:` marker, and the card is the only thing that can localize it — so this
