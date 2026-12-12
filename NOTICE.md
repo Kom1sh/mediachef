@@ -5,9 +5,9 @@ version 3** (`GPL-3.0-only`; full text in `LICENSE`). Complete source code:
 <https://github.com/Kom1sh/mediachef>.
 
 Every MediaChef distribution carries the media engines it needs, so a user never
-has to install ffmpeg or whisper by hand. Those engines are **unmodified**
-third-party builds, shipped as separate executables next to the application
-binary and invoked as child processes — MediaChef does not link against them.
+has to install ffmpeg or whisper by hand. FFmpeg and FFprobe run as separate
+executables. On Windows the app links whisper.cpp statically. On macOS and
+Linux it invokes the bundled Whisper CLI.
 This file lists them one entry per distinct build, because macOS and
 Windows/Linux get FFmpeg from different builders.
 
@@ -17,7 +17,8 @@ Windows/Linux get FFmpeg from different builders.
 | --- | --- | --- | --- |
 | FFmpeg **9.0.1**, macOS arm64 static build by ffmpeg.martin-riedl.de | `ffmpeg`, `ffprobe` | macOS (Apple Silicon): `.app`, `.dmg`, `.zip` | GPL v3 |
 | FFmpeg **n9.0.1-11-ge47273f4d9** from BtbN/FFmpeg-Builds (`win64-gpl`, `linux64-gpl`) | `ffmpeg(.exe)`, `ffprobe(.exe)` | Windows installer; Linux AppImage and `.deb` | GPL v3 |
-| whisper.cpp **v1.7.6**, compiled from source in our CI | `whisper-cli(.exe)` | all three platforms | MIT |
+| whisper.cpp **v1.7.6** | `whisper-cli` | macOS and Linux | MIT |
+| whisper.cpp **v1.7.6** via whisper-rs-sys **0.14.1** | embedded in `mediachef.exe` | Windows | MIT, bindings under Unlicense |
 
 ### FFmpeg 9.0.1 — macOS arm64 (builder: Martin Riedl)
 
@@ -53,10 +54,9 @@ Windows/Linux get FFmpeg from different builders.
 
 ### whisper.cpp v1.7.6 (includes ggml)
 
-- Source: <https://github.com/ggml-org/whisper.cpp> at tag `v1.7.6`, cloned and
-  compiled without modification. The cmake flags per platform are listed in
-  `scripts/fetch-sidecars-ci.md`; they change how the binary is built, not what
-  it is.
+- Source: <https://github.com/ggml-org/whisper.cpp> at tag `v1.7.6`. Windows
+  uses the source bundled in <https://crates.io/crates/whisper-rs-sys/0.14.1>,
+  pinned in Cargo.lock. See `scripts/fetch-sidecars-ci.md` for build settings.
 - License: **MIT** (`LICENSE` in that repository), which also covers the ggml
   code vendored there.
 

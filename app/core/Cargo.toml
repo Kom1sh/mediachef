@@ -15,6 +15,19 @@ ureq = "2"
 # Not dev-only: run_whisper stages its 16k WAV and whisper's output in a tempdir.
 tempfile = "3"
 
+# Windows ships whisper.cpp inside MediaChef. Other platforms can exercise the
+# same engine in tests without changing their default CLI-based builds.
+[target.'cfg(windows)'.dependencies]
+whisper-rs-sys = "=0.14.1"
+hound = "3.5.1"
+
+[target.'cfg(not(windows))'.dependencies]
+whisper-rs-sys = { version = "=0.14.1", optional = true }
+hound = { version = "3.5.1", optional = true }
+
+[features]
+embedded-whisper = ["dep:whisper-rs-sys", "dep:hound"]
+
 [[bin]]
 name = "smoke"
 path = "src/bin/smoke.rs"

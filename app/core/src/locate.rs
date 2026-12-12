@@ -131,9 +131,27 @@ pub fn ffmpeg() -> Option<PathBuf> {
 pub fn ffprobe() -> Option<PathBuf> {
     find("ffprobe", "MEDIACHEF_FFPROBE")
 }
-/// whisper.cpp's CLI, shipped as `whisper-cli` (the old name was `main`).
-pub fn whisper() -> Option<PathBuf> {
-    find("whisper-cli", "MEDIACHEF_WHISPER")
+#[derive(Debug, PartialEq, Eq)]
+pub enum WhisperEngine {
+    Cli(PathBuf),
+    #[cfg(any(windows, feature = "embedded-whisper"))]
+    Embedded,
+}
+
+pub fn whisper() -> Option<WhisperEngine> {
+    #[cfg(any(windows, feature = "embedded-whisper"))]
+    {
+        // An explicit developer override still selects the CLI. Never pick up
+        // a leftover sidecar from a previous installation on Windows.
+        if let Some(path) = std::env::var_os("MEDIACHEF_WHISPER").map(PathBuf::from) {
+            if path.is_file() {
+                return Some(WhisperEngine::Cli(path));
+            }
+        }
+        Some(WhisperEngine::Embedded)
+    }
+    #[cfg(not(any(windows, feature = "embedded-whisper")))]
+    find("whisper-cli", "MEDIACHEF_WHISPER").map(WhisperEngine::Cli)
 }
 
 #[cfg(test)]
@@ -260,7 +278,7 @@ mod tests {
         let fake = dir.path().join("whisper-cli");
         std::fs::write(&fake, b"#!/bin/sh\n").unwrap();
         std::env::set_var("MEDIACHEF_WHISPER", &fake);
-        assert_eq!(whisper(), Some(fake));
+        assert_eq!(whisper(), Some(WhisperEngine::Cli(fake)));
         std::env::remove_var("MEDIACHEF_WHISPER");
     }
 }

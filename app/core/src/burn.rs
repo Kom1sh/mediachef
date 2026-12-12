@@ -117,7 +117,7 @@ pub fn burn_into(
 /// перекодируется вовсе: ролик с пустыми субтитрами — тот же ролик, только хуже.
 pub fn run_burn(
     ffmpeg: &Path,
-    whisper: &Path,
+    whisper: &crate::locate::WhisperEngine,
     job: &BurnJob,
     cancel: &CancelToken,
     mut on_progress: impl FnMut(f32),

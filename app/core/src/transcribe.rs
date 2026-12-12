@@ -1,12 +1,16 @@
 //! whisper.cpp-specific layer over [`crate::process`]: decode anything ffmpeg
-//! can read into the 16kHz mono WAV whisper insists on, run `whisper-cli` over
+//! can read into the 16kHz mono WAV whisper insists on, run whisper.cpp over
 //! it, and land the subtitle/text file at the caller's chosen path.
 //!
-//! Both children write into a tempdir, so a run that dies part-way leaves nothing
+//! Both stages write into a tempdir, so a run that dies part-way leaves nothing
 //! behind. The caller's output path is never opened for writing at all — it is
 //! only ever the destination of a rename from an already-finished file, so no
 //! failure anywhere in the run can truncate what an earlier run put there.
 
+#[cfg(any(windows, feature = "embedded-whisper"))]
+mod embedded;
+
+use crate::locate::WhisperEngine;
 use crate::process::{run_streaming, CancelToken, Pipe};
 use crate::runner::{Outcome, RunError};
 use std::path::{Path, PathBuf};
@@ -344,7 +348,7 @@ fn push_tail(tail: &mut Vec<String>, line: &str) {
 /// line per decoded chunk, so a short clip may only ever report 100%.
 pub fn run_whisper(
     ffmpeg: &Path,
-    whisper: &Path,
+    whisper: &WhisperEngine,
     job: &WhisperJob,
     cancel: &CancelToken,
     mut on_progress: impl FnMut(f32),
@@ -376,7 +380,7 @@ pub fn run_whisper(
     // Spawn and Wait land in the same place: neither can have written anything of
     // the caller's, and the tempdir takes any half-decoded WAV with it.
     let prep = prep.map_err(|e| err(e.to_string(), &prep_tail))?;
-    if prep.cancelled {
+    if prep.cancelled || cancel.is_cancelled() {
         return Ok(Outcome::Cancelled);
     }
     if !prep.success {
@@ -384,40 +388,53 @@ pub fn run_whisper(
     }
     on_progress(10.0);
 
-    // Шаг 2: whisper-cli (10..100%)
+    // Both engines stage identical formats and share validation and delivery.
     let out_prefix = tmp.path().join("result");
-    let argv = whisper_argv(job, &wav, &out_prefix);
+    let produced = out_prefix.with_extension(job.format.ext());
     let mut tail: Vec<String> = Vec::new();
-    let exit = run_streaming(whisper, &argv, cancel, |pipe, line| {
-        if let Some(p) = parse_whisper_progress(line) {
-            on_progress(10.0 + p * 0.9);
+    let mut progress = |p: f32| on_progress(10.0 + p * 0.9);
+    match whisper {
+        #[cfg(any(windows, feature = "embedded-whisper"))]
+        WhisperEngine::Embedded => {
+            let result = embedded::transcribe(job, &wav, &produced, cancel, &mut progress);
+            if cancel.is_cancelled() {
+                return Ok(Outcome::Cancelled);
+            }
+            result.map_err(|e| err(format!("whisper: {e}"), &[]))?;
         }
-        if pipe == Pipe::Stderr {
-            push_tail(&mut tail, line);
+        WhisperEngine::Cli(bin) => {
+            let argv = whisper_argv(job, &wav, &out_prefix);
+            let exit = run_streaming(bin, &argv, cancel, |pipe, line| {
+                if let Some(p) = parse_whisper_progress(line) {
+                    progress(p);
+                }
+                if pipe == Pipe::Stderr {
+                    push_tail(&mut tail, line);
+                }
+            });
+            // Tagged with the binary that failed, unlike the prep step above: a bare
+            // `spawn: No such file or directory` is humanized as a damaged bundled FFmpeg
+            // engine, which for THIS spawn would name the wrong engine and offer an
+            // override variable that changes nothing. `whisper spawn: ` has its own arm in
+            // `errors`, as does `ffprobe spawn: ` from `probe`.
+            let exit = exit.map_err(|e| err(format!("whisper {e}"), &tail))?;
+            // No cleanup of `job.output` on either exit: whisper writes only under
+            // `out_prefix` in the tempdir, so a file at the caller's path is somebody
+            // else's — deleting it would destroy an earlier good transcript.
+            if exit.cancelled {
+                return Ok(Outcome::Cancelled);
+            }
+            if !exit.success {
+                return Err(err(
+                    match exit.code {
+                        Some(c) => format!("whisper exited with code {c}"),
+                        None => "whisper exited on a signal".to_string(),
+                    },
+                    &tail,
+                ));
+            }
         }
-    });
-    // Tagged with the binary that failed, unlike the prep step above: a bare
-    // `spawn: No such file or directory` is humanized as a damaged bundled FFmpeg
-    // engine, which for THIS spawn would name the wrong engine and offer an
-    // override variable that changes nothing. `whisper spawn: ` has its own arm in
-    // `errors`, as does `ffprobe spawn: ` from `probe`.
-    let exit = exit.map_err(|e| err(format!("whisper {e}"), &tail))?;
-    // No cleanup of `job.output` on either exit: whisper writes only under
-    // `out_prefix` in the tempdir, so a file at the caller's path is somebody
-    // else's — deleting it would destroy an earlier good transcript.
-    if exit.cancelled {
-        return Ok(Outcome::Cancelled);
     }
-    if !exit.success {
-        return Err(err(
-            match exit.code {
-                Some(c) => format!("whisper exited with code {c}"),
-                None => "whisper exited on a signal".to_string(),
-            },
-            &tail,
-        ));
-    }
-
     // A cancel can land between whisper's clean exit and the delivery below. The
     // user asked for the job to stop, so it must stop — not quietly finish and
     // drop a new file at the output path.
@@ -426,7 +443,6 @@ pub fn run_whisper(
     }
 
     // Шаг 3: перенос результата на планируемый путь
-    let produced = tmp.path().join(format!("result.{}", job.format.ext()));
     if !produced.exists() {
         return Err(err(
             format!("whisper produced no {} output", job.format.ext()),
@@ -601,7 +617,72 @@ mod tests {
         );
     }
 
-    // Интеграционный: требует whisper-cli + модель tiny + fixtures/speech.wav.
+    // On Windows this goes through the default engine lookup, with no CLI
+    // installed. Use a real video and Unicode paths to cover the SRT workflow.
+    #[cfg(any(windows, feature = "embedded-whisper"))]
+    #[test]
+    #[ignore = "requires FFmpeg and the tiny model"]
+    fn embedded_video_subtitles() {
+        let ffmpeg = crate::locate::ffmpeg().expect("ffmpeg");
+        let engine = crate::locate::whisper().unwrap();
+        assert_eq!(engine, WhisperEngine::Embedded);
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("فيديو 1.mp4");
+        let speech = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/speech.wav");
+        let status = crate::process::engine_command(&ffmpeg)
+            .args([
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=s=160x90:r=10",
+                "-i",
+            ])
+            .arg(speech)
+            .args(["-shortest", "-c:v", "mpeg4", "-c:a", "aac"])
+            .arg(&input)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let models = PathBuf::from(std::env::var_os("MEDIACHEF_MODELS_DIR").unwrap());
+        let model = dir.path().join("نماذج الموديل.bin");
+        std::fs::copy(models.join("ggml-tiny.bin"), &model).unwrap();
+        for format in [WhisperFormat::Srt, WhisperFormat::Vtt, WhisperFormat::Json] {
+            let job = WhisperJob {
+                input: input.clone(),
+                output: input.with_extension(format.ext()),
+                model: model.clone(),
+                language: "en".into(),
+                translate: false,
+                format,
+                prompt: String::new(),
+            };
+            let mut last = 0.0;
+            let result =
+                run_whisper(&ffmpeg, &engine, &job, &CancelToken::new(), |p| last = p).unwrap();
+            assert!(matches!(result, Outcome::Done));
+            assert_eq!(last, 100.0);
+            let text = std::fs::read_to_string(&job.output).unwrap();
+            assert!(
+                text.to_lowercase().contains("hello") || text.to_lowercase().contains("test"),
+                "{text}"
+            );
+            match format {
+                WhisperFormat::Srt => assert!(text.starts_with("1\n00:00:00,000 --> ")),
+                WhisperFormat::Vtt => assert!(text.starts_with("WEBVTT\n\n00:00:00.000 --> ")),
+                WhisperFormat::Json => {
+                    let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+                    assert_eq!(json["result"]["language"], "en");
+                    assert_eq!(json["transcription"][0]["offsets"]["from"], 0);
+                    assert!(json["transcription"][0]["offsets"]["to"].as_i64().unwrap() > 0);
+                }
+                WhisperFormat::Txt => unreachable!(),
+            }
+        }
+    }
+
+    // Интеграционный: требует движок Whisper + модель tiny + fixtures/speech.wav.
     // Запускается ЯВНО (cargo test -- --ignored) локально и в macos-CI.
     #[test]
     #[ignore]

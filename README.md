@@ -86,8 +86,10 @@ cd app && npm i && npm run tauri dev
 
 ## Sidecars — the engines that ship
 
-A MediaChef release carries its own `ffmpeg`, `ffprobe` and `whisper-cli`, so a
-user installs nothing. `bundle.externalBin` in `tauri.conf.json` makes tauri's
+Every release includes FFmpeg, FFprobe and Whisper. On Windows, MediaChef links
+whisper.cpp directly and ships two sidecars. macOS and Linux also ship
+`whisper-cli`. The Windows override lives in `tauri.windows.conf.json`.
+`bundle.externalBin` in `tauri.conf.json` makes tauri's
 build script copy `app/src-tauri/binaries/<bin>-<triple>` next to the compiled
 executable, and it hard-errors when a file is missing. The sidecars are
 therefore a **build** prerequisite, not just a packaging one: anything touching
@@ -118,7 +120,7 @@ sha256 — nothing floats, and nothing is fetched at runtime:
 | Linux x64 | `scripts/fetch-sidecars-linux.sh` — run by the release runner (or by you, on that platform) |
 | Windows x64 | `scripts/fetch-sidecars-windows.ps1` — same, in PowerShell |
 
-ffmpeg and ffprobe are prebuilt downloads; `whisper-cli` is compiled from a
+FFmpeg and FFprobe are prebuilt downloads. On macOS and Linux, `whisper-cli` is compiled from a
 pinned whisper.cpp tag (2-4 min on a cold runner, cached in CI). All three
 scripts are idempotent and self-healing: a second run re-verifies the shas,
 prints a `BINARY / VERSION / STATE` table and does nothing else, while a
@@ -139,7 +141,11 @@ app shells out to ffmpeg:
 brew install whisper-cpp     # dev lane: `whisper-cli` on PATH for the test binaries
 ```
 
-That brew formula is **not** what ships — a release runs the pinned `whisper-cli`
+Windows uses the embedded CPU engine by default. To test that path on another
+platform, run `cargo test -p mediachef-core --features embedded-whisper transcribe -- --ignored`
+with `MEDIACHEF_MODELS_DIR` pointing to the folder containing `ggml-tiny.bin`.
+
+A macOS release runs the pinned `whisper-cli`
 from `binaries/` (see Sidecars) — it is here because the tests below run out of
 `target/debug/deps/`, one level below the sidecar copies, and so still resolve
 through `PATH`.
