@@ -7,7 +7,7 @@ jobs:
   windows-transcription:
     runs-on: windows-latest
     env:
-      WHISPER_DONT_GENERATE_BINDINGS: "1"
+      LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
       CMAKE_PROJECT_INCLUDE: ${{ github.workspace }}/scripts/whisper-windows.cmake
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:

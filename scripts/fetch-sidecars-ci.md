@@ -110,7 +110,7 @@ Why each flag:
   `ggml-cpu` target compiles with no `-mcpu`/`-march` argument at all and cmake
   reports DOTPROD/FMA/FP16_VECTOR_ARITHMETIC — the M1-compatible set.
 Windows compiles the vendored library with Cargo and CMake. The CI and release
-jobs use the bundled Rust bindings and load `scripts/whisper-windows.cmake`
+jobs generate MSVC bindings with LLVM and load `scripts/whisper-windows.cmake`
 to keep the portable CPU baseline. The Windows configuration of Tauri only
 bundles the two FFmpeg tools. The Windows CI job verifies transcription from
 an MP4 into SRT, WebVTT and JSON using the embedded engine.
