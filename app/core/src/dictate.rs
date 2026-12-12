@@ -65,7 +65,7 @@ impl DictateError {
 /// обязан тот, кто заполняет поле, а не этот слой.
 pub fn transcribe_wav(
     ffmpeg: &Path,
-    whisper: &Path,
+    whisper: &crate::locate::WhisperEngine,
     wav: &Path,
     model: &Path,
     language: &str,

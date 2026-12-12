@@ -78,18 +78,18 @@ Notes:
 
 ## whisper.cpp — built from source, same tag everywhere
 
-Tag `v1.7.6`, cloned from `https://github.com/ggml-org/whisper.cpp.git`
+On macOS and Linux, tag `v1.7.6` is cloned from `https://github.com/ggml-org/whisper.cpp.git`
 (`ggerganov/whisper.cpp` only survives as a GitHub redirect, and a pin must not
-depend on a redirect). Every script re-checks that the clone's HEAD really
+depend on a redirect). Each CLI build script checks that the clone's HEAD really
 carries that tag. Build takes 2-4 min on a cold runner; the `binaries/` cache is
 what keeps it off the critical path.
 
 | | macOS arm64 | Linux x64 | Windows x64 |
 |---|---|---|---|
-| cmake flags | `-DGGML_METAL=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF` | same minus `GGML_METAL` | same, plus `-DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` |
+| cmake flags | `-DGGML_METAL=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF` | same minus `GGML_METAL` | static whisper.cpp via `whisper-rs-sys` 0.14.1, `GGML_NATIVE=OFF`, `GGML_OPENMP=OFF` |
 | SIMD baseline | compiler default for `arm64-apple-darwin`: NEON + DOTPROD + FMA + FP16 vector arithmetic, **no** i8mm/SVE/SME | `-msse4.2 -mavx -mavx2 -mfma -mf16c -mbmi2` (Haswell, 2013) | `/arch:AVX2` (implies FMA + F16C) |
 | Accelerators | Metal (shaders embedded in the binary) + Accelerate BLAS | CPU only | CPU only |
-| Pins live in | `scripts/fetch-sidecars.sh:50,54` | `scripts/fetch-sidecars-linux.sh:52,54` | `scripts/fetch-sidecars-windows.ps1:62,64` |
+| Pins live in | `scripts/fetch-sidecars.sh:50,54` | `scripts/fetch-sidecars-linux.sh:52,54` | `app/core/Cargo.toml` and `Cargo.lock` |
 
 Why each flag:
 
@@ -109,22 +109,18 @@ Why each flag:
   which is identical on every runner. Verified on macOS: with the flag set, the
   `ggml-cpu` target compiles with no `-mcpu`/`-march` argument at all and cmake
   reports DOTPROD/FMA/FP16_VECTOR_ARITHMETIC — the M1-compatible set.
-- `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` (Windows) — static CRT, so users
-  need no "Visual C++ Redistributable". **It does nothing on its own here**:
-  whisper.cpp declares `cmake_minimum_required(VERSION 3.5)`, which leaves policy
-  CMP0091 unset, and with the OLD behaviour the abstraction is ignored while
-  `/MD` stays in `CMAKE_C_FLAGS_RELEASE`. Hence
-  `CMAKE_POLICY_DEFAULT_CMP0091=NEW` right next to it.
-- Windows also builds with `--config Release`: cmake picks the Visual Studio
-  generator by default, and that one is multi-config, where `CMAKE_BUILD_TYPE`
-  decides nothing.
+Windows compiles the vendored library with Cargo and CMake. The CI and release
+jobs generate MSVC bindings with LLVM and load `scripts/whisper-windows.cmake`
+to keep the portable CPU baseline. The Windows configuration of Tauri only
+bundles the two FFmpeg tools. The Windows CI job verifies transcription from
+an MP4 into SRT, WebVTT and JSON using the embedded engine.
 
 Linux floor: whisper-cli is built on `ubuntu-22.04`, so it needs glibc 2.35+ —
 the same floor the app itself already has via `libwebkit2gtk-4.1`.
 
 ## The stamp, and why a flag change rebuilds
 
-A locally built binary has no sha to pin, so idempotency is a stamp file
+On macOS and Linux, a locally built binary has no sha to pin, so idempotency is a stamp file
 `binaries/.whisper-cli-<triple>.stamp` holding the tag **and a hash of the cmake
 flag list**. Editing a flag therefore forces a rebuild — otherwise "changed the
 flags, re-ran, nothing happened". The same hash is why the *cache* key is
@@ -138,7 +134,7 @@ they would be dead weight — the built binary is the artifact worth keeping.
 
 Each script, on **every** invocation (including a no-op run over a restored
 cache): the pinned shas of the installed ffmpeg/ffprobe, `ffmpeg -version`,
-`ffprobe -version`, `whisper-cli --help`, and a linkage check —
+`ffprobe -version`, and, for the two CLI builds, `whisper-cli --help` and a linkage check —
 
 - macOS: `otool -L` must show nothing outside `/usr/lib` and `/System`;
 - Linux: every dependency `ldd` reports must **resolve into** a distribution
@@ -156,16 +152,8 @@ cache): the pinned shas of the installed ffmpeg/ffprobe, `ffmpeg -version`,
   explicitly, since it is a kernel page with no file to resolve; and an
   ELF-magic check runs first so a placeholder cannot slip through as
   "statically linked" (`ldd` says exactly that about a text file);
-- Windows: there is no cheap `dumpbin` without a Developer Command Prompt, so
-  the check reads the PE and looks for the import names `VCRUNTIME140`,
-  `MSVCP140` and `VCOMP140` — a dynamically linked CRT (or OpenMP) cannot hide,
-  since the DLL name sits in the import table as plain ASCII. Our *own*
-  `whisper.dll`/`ggml*.dll` are deliberately not on that list: running the exe
-  proves their absence, because Windows refuses to load a PE whose imports
-  cannot be resolved and the sidecar directory holds nothing but three `.exe`
-  files. Residual risk: this is a substring scan, not a real import-table walk,
-  and only `whisper-cli.exe` is scanned (ffmpeg/ffprobe are 145MB each and their
-  self-containment is a property of BtbN's build, evidenced by `-version`).
+- Windows: the fetch script verifies the two PE executables and their hashes.
+  The compiled application contains the speech engine.
 
 On top of that, `.github/workflows/release.yml` runs the engines **out of the
 built artifact** — the only thing that proves externalBin actually copied them,

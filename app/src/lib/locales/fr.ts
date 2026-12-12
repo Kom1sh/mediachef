@@ -69,6 +69,7 @@ export const dict: Dict = {
   cancelDownload: "Annuler le téléchargement",
   cancelHint: "L'annulation prend effet à la prochaine lecture du téléchargement — jusqu'à 30 s si la connexion est tombée.",
   noSpeech: "Aucune parole détectée dans le fichier",
+  windowsAppControl: "Le contrôle des applications Windows a bloqué un composant de MediaChef. Sur un PC géré, contactez votre administrateur informatique.",
 
   loadingSettings: "Chargement des réglages…",
   optSystem: "Comme le système",

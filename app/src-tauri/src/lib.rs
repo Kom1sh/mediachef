@@ -535,7 +535,11 @@ fn derive_fit(
 /// a temp prefix that is renamed into place. The rest is verbatim.
 fn whisper_preview(job: &WhisperJob) -> Vec<String> {
     let mut argv = vec![
-        "whisper-cli".to_string(),
+        if cfg!(windows) && !matches!(locate::whisper(), Some(locate::WhisperEngine::Cli(_))) {
+            "whisper.cpp".to_string()
+        } else {
+            "whisper-cli".to_string()
+        },
         "-m".into(),
         job.model.display().to_string(),
         "-f".into(),

@@ -69,6 +69,7 @@ export const dict: Dict = {
   cancelDownload: "取消下载",
   cancelHint: "取消会在下载的下一次读取时生效 — 如果连接已断开，最长可能要 30 秒。",
   noSpeech: "文件中未检测到语音",
+  windowsAppControl: "Windows 应用控制阻止了 MediaChef 的一个组件。如果此电脑由组织管理，请联系 IT 管理员。",
 
   loadingSettings: "正在加载设置…",
   optSystem: "跟随系统",

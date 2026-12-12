@@ -4,6 +4,47 @@ on:
   pull_request:
 
 jobs:
+  windows-transcription:
+    runs-on: windows-latest
+    env:
+      LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
+      CMAKE_PROJECT_INCLUDE: ${{ github.workspace }}/scripts/whisper-windows.cmake
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: app/src-tauri/binaries
+          key: sidecars-x86_64-pc-windows-msvc-${{ hashFiles('scripts/fetch-sidecars-windows.ps1') }}
+      - run: ./scripts/fetch-sidecars-windows.ps1
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/whisper-models
+          key: whisper-tiny-v1
+      - name: Test real video transcription with no Whisper executable
+        shell: pwsh
+        run: |
+          $env:MEDIACHEF_MODELS_DIR = Join-Path $env:RUNNER_TEMP 'whisper-models'
+          New-Item -ItemType Directory -Force $env:MEDIACHEF_MODELS_DIR | Out-Null
+          $model = Join-Path $env:MEDIACHEF_MODELS_DIR 'ggml-tiny.bin'
+          if (-not (Test-Path $model)) {
+            curl.exe -fL --retry 3 -o $model https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin
+            if ($LASTEXITCODE -ne 0) { throw "Whisper model download failed" }
+          }
+          cargo test --locked --release -p mediachef-core transcribe::tests::embedded_video_subtitles -- --ignored --exact
+          if ($LASTEXITCODE -ne 0) { throw "Embedded transcription failed" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: app/package-lock.json }
+      - name: Build the Windows app without publishing
+        working-directory: app
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
+          npm run tauri build -- --no-bundle
+          if ($LASTEXITCODE -ne 0) { throw "Windows app build failed" }
+          if (Test-Path ../target/release/whisper-cli.exe) { throw "Unexpected Whisper sidecar" }
+
   rust:
     runs-on: ubuntu-latest
     steps:

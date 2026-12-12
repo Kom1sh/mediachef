@@ -41,7 +41,7 @@ enum Verdict {
 /// reason the whole lane cannot run, which each whisper recipe then reports as its
 /// own SKIP row — one line per recipe, so the output still accounts for all of them.
 struct WhisperEnv {
-    bin: PathBuf,
+    bin: locate::WhisperEngine,
     model: PathBuf,
     speech: PathBuf,
 }
@@ -286,13 +286,11 @@ fn main() {
         })
         .unwrap_or_default();
     println!(
-        "engines: ffmpeg {} (subtitles: {}), ffprobe {}, whisper-cli {}; рядом со smoke: {near}",
+        "engines: ffmpeg {} (subtitles: {}), ffprobe {}, whisper {:?}; рядом со smoke: {near}",
         ffmpeg.display(),
         if has_subtitles { "да" } else { "нет" },
         ffprobe.display(),
-        whisper
-            .as_ref()
-            .map_or("—".to_string(), |w| w.bin.display().to_string()),
+        whisper.as_ref().map(|w| &w.bin),
     );
 
     let mut failed = 0;
