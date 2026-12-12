@@ -276,13 +276,17 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      # target/release is where externalBin lands next to mediachef.exe, and it
-      # is the same layout the NSIS installer copies into Program Files — so it
-      # is what the user gets, without installing the installer on the runner.
-      - name: sidecar self-check (target/release layout next to mediachef.exe)
+      # Tauri bundles externalBin directly from its inputs. Cargo's release
+      # directory can lack sidecar copies, so verify the installed files.
+      - name: Install the NSIS package and check the Windows engines
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          $dir = 'target/release'
+          $installers = @(Get-ChildItem 'target/release/bundle/nsis/*.exe' -File)
+          if ($installers.Count -ne 1) { throw "Expected one NSIS installer" }
+          $dir = Join-Path $env:RUNNER_TEMP 'MediaChef-installed'
+          $install = Start-Process -FilePath $installers[0].FullName -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "NSIS exited $($install.ExitCode)" }
           foreach ($n in 'mediachef', 'ffmpeg', 'ffprobe') {
             $exe = Join-Path $dir "$n.exe"
             if (-not (Test-Path $exe) -or (Get-Item $exe).Length -eq 0) {
@@ -297,6 +301,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ffprobe -version exited $LASTEXITCODE" }
           Write-Host "  ffprobe:     $(@($out)[0])"
           if (Test-Path (Join-Path $dir 'whisper-cli.exe')) { throw 'Unexpected Whisper sidecar' }
+          foreach ($n in 'ffmpeg', 'ffprobe') {
+            $source = "app/src-tauri/binaries/$n-x86_64-pc-windows-msvc.exe"
+            $installed = Join-Path $dir "$n.exe"
+            if ((Get-FileHash $source).Hash -ne (Get-FileHash $installed).Hash) {
+              throw "Installed $n.exe differs from the verified sidecar"
+            }
+          }
       # bash, not cmd: in cmd `;` is a token separator, so `mkdir out; copy a b`
       # parsed as a single mkdir with four operands — it failed on the existing
       # path (red step) and the copy never ran, leaving the upload glob below
@@ -305,13 +316,7 @@ jobs:
       # exactly like its macOS and Linux counterparts.
       - run: mkdir -p out && cp docs/КАК_ЗАПУСТИТЬ_WINDOWS.txt out/HOW_TO_RUN_windows.txt
         shell: bash
-      # Портативная поставка: те же три файла, что кладёт в Program Files
-      # установщик, только без него. Нужна двоим — Scoop распаковывает и обновляет
-      # именно её, и человеку, которому SmartScreen не даёт запустить неподписанный
-      # инсталлятор: распакованный exe он хотя бы может пустить руками.
-      #
-      # Файлы перечислены поимённо, а не собраны шаблоном по target/release:
-      # там же лежат deps/, build/ и .pdb, и архив вырос бы до гигабайта.
+      # Use only the three checked executables, excluding the uninstaller.
       - name: portable zip
         shell: pwsh
         run: |
@@ -319,7 +324,7 @@ jobs:
           $stage = 'out/portable/MediaChef'
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           foreach ($n in 'mediachef', 'ffmpeg', 'ffprobe') {
-            Copy-Item "target/release/$n.exe" $stage
+            Copy-Item (Join-Path $env:RUNNER_TEMP "MediaChef-installed/$n.exe") $stage
           }
           Copy-Item docs/КАК_ЗАПУСТИТЬ_WINDOWS.txt "$stage/HOW_TO_RUN.txt"
           Copy-Item NOTICE.md $stage
