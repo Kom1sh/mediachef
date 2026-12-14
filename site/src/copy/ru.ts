@@ -102,7 +102,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "конвертация · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "распознавание речи · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~66 МБ · установщик ~82 МБ · AppImage ~181 МБ · deb ~118 МБ" },
+    { k: "macOS · Windows · Linux", v: "dmg ~68 МБ · установщик ~83 МБ · AppImage ~183 МБ · deb ~120 МБ" },
   ],
   ossNotice: "Точные версии и лицензии всего встроенного — NOTICE.md",
   faqTitle: "Частые вопросы",

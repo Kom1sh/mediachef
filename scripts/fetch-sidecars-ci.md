@@ -159,9 +159,8 @@ On top of that, `.github/workflows/release.yml` runs the engines **out of the
 built artifact** — the only thing that proves externalBin actually copied them,
 that the triple suffix got stripped and that the exec bit survived: macOS from
 `MediaChef.app/Contents/MacOS/`, Linux from both an `--appimage-extract`ed
-AppImage and a `dpkg -x`ed deb, Windows from `target/release/` next to
-`mediachef.exe` (installing the NSIS package on the runner is not worth it —
-that layout is what NSIS copies into Program Files).
+AppImage and a `dpkg -x`ed deb, Windows from a clean NSIS installation on the
+runner. The portable ZIP uses the same three checked Windows executables.
 
 ## Two notes for later work
 
