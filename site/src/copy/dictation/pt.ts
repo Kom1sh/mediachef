@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Apertar o atalho em qualquer lugar",
-      p: "Funciona com o MediaChef em segundo plano ou com a janela fechada. Dois jeitos: segurar a tecla enquanto fala, ou apertar uma vez para começar e outra para parar, dependendo do tamanho do pensamento.",
+      p: "Pressione a tecla para começar e pressione de novo para terminar. Para manter a tecla pressionada enquanto fala, selecione esse modo em Ditado.",
     },
     {
       h: "Falar",
@@ -171,7 +171,7 @@ export default {
     },
     {
       q: "Qual combinação ele usa?",
-      a: "Por padrão, use ⌥ direito no macOS, Ctrl direito no Windows e Ctrl+Alt+D no Linux (X11). Segure enquanto fala ou pressione uma vez para começar e outra para parar.",
+      a: "Por padrão, use ⌥ direito no macOS, Ctrl direito no Windows e Ctrl+Alt+D no Linux (X11). Pressione a tecla para começar e pressione de novo para terminar. Para manter a tecla pressionada enquanto fala, selecione esse modo em Ditado.",
     },
     {
       q: "Funciona no Windows e no Linux?",

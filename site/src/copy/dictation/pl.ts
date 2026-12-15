@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Nacisnąć skrót gdziekolwiek",
-      p: "Działa, gdy MediaChef jest w tle albo jego okno jest zamknięte. Dwa sposoby: trzymać klawisz, kiedy mówisz, albo nacisnąć raz na start i drugi raz na stop — zależnie od długości myśli.",
+      p: "Naciśnij klawisz, aby zacząć, i ponownie, aby zakończyć. W ustawieniach dyktowania możesz wybrać tryb przytrzymania klawisza.",
     },
     {
       h: "Powiedzieć",
@@ -171,7 +171,7 @@ export default {
     },
     {
       q: "Jakiej kombinacji używa?",
-      a: "Domyślnie prawy ⌥ w macOS, prawy Ctrl w Windows i Ctrl+Alt+D w Linuksie (X11). Trzymaj klawisz podczas mówienia lub naciśnij raz na start i drugi raz na koniec.",
+      a: "Domyślnie prawy ⌥ w macOS, prawy Ctrl w Windows i Ctrl+Alt+D w Linuksie (X11). Naciśnij klawisz, aby zacząć, i ponownie, aby zakończyć. W ustawieniach dyktowania możesz wybrać tryb przytrzymania klawisza.",
     },
     {
       q: "Czy działa na Windowsie i Linuksie?",

@@ -10,7 +10,7 @@ export default {
   crumb: "Video zu SRT",
 
   answer:
-    "Laden Sie unter „Modelle“ einmalig ein Whisper-Modell und ziehen Sie das Video in MediaChef. Wählen Sie „SRT-Untertitel für ein Video erstellen“ und klicken Sie auf „Zur Warteschlange“. Prüfen Sie Namen und Zeiten in clip.subs.srt in einem Editor. Für fest eingeblendete Untertitel wählen Sie „Untertitel ins Video einbrennen“. Das Rezept erstellt neue Untertitel aus dem Ton. Eine bearbeitete SRT-Datei wird dabei nicht verwendet.",
+    "Laden Sie unter „Modelle“ einmalig ein Whisper-Modell und ziehen Sie das Video in MediaChef. Wählen Sie „SRT-Untertitel für ein Video erstellen“ und klicken Sie auf „SRT-Untertitel für ein Video erstellen“. Prüfen Sie Namen und Zeiten in clip.subs.srt in einem Editor. Für fest eingeblendete Untertitel wählen Sie „Untertitel ins Video einbrennen“. Das Rezept erstellt neue Untertitel aus dem Ton. Eine bearbeitete SRT-Datei wird dabei nicht verwendet.",
 
   facts: [
     { k: "Was Sie brauchen", v: `MediaChef ${FACTS.version} plus einen einmaligen Modell-Download` },
@@ -47,13 +47,13 @@ export default {
       p: "„SRT-Untertitel für ein Video erstellen“ nimmt das Video direkt — Sie müssen den Ton nicht vorher herauslösen. MediaChef dekodiert die Spur in das 16-kHz-Mono, das Whisper verlangt, in einem temporären Ordner, den Sie nie zu sehen bekommen.",
     },
     {
-      h: "Klicken Sie auf „Zur Warteschlange“",
+      h: "Klicken Sie auf „SRT-Untertitel für ein Video erstellen“",
       p: "Öffnen Sie nach Abschluss clip.subs.srt aus der Warteschlange. Dort sehen Sie den Speicherort.",
     },
   ],
   shotAlt:
-    "MediaChef bereit zum Konvertieren: die Arbeitsfläche wartet auf eine Videodatei, rechts die Warteschlange.",
-  shotCaption: "Die Arbeitsfläche, auf der das Video landet. Die Rezepte erscheinen, sobald MediaChef die Datei gelesen hat.",
+    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
+  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {

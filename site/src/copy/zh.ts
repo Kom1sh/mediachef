@@ -31,9 +31,9 @@ export const ui = {
     { n: "3", h: "取走结果", p: "文件会出现在原文件旁边——或你指定的文件夹里。队列显示进度、剩余时间和结果所在的位置。" },
   ],
   shotAlt:
-    "MediaChef 主界面：侧边栏包含转换、模型和设置，中间是文件投放区，右侧是任务队列。",
+    "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
   shotCaption:
-    "真实窗口，配色与你此刻阅读的主题一致。中间是文件投放区，右侧是队列，引擎已经内置其中。",
+    "把文件拖入窗口，自动模式会显示适用的操作。",
   outTitle: "装好就能做的事",
   outLead:
     `应用内置 ${FACTS.recipeCount} 个配方。每一个都是参数已经填好的真实 FFmpeg 或 Whisper 任务，结果按 {文件名}.{做了什么}.{扩展名} 写在你的文件旁边。`,
@@ -100,7 +100,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "转换 · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "语音识别 · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg 约 68 MB · 安装包约 83 MB · AppImage 约 183 MB · deb 约 120 MB" },
+    { k: "macOS · Windows · Linux", v: "dmg 约 88 MB · 安装包约 104 MB · AppImage 约 204 MB · deb 约 141 MB" },
   ],
   ossNotice: "所有内置组件的确切版本与许可 — NOTICE.md",
   faqTitle: "常见问题",
@@ -206,7 +206,7 @@ export const landings = {
     h1: "把 MP4 转成 MP3 — 免费、离线、在你的电脑上",
     crumb: "MP4 转 MP3",
     lead:
-      "把带音轨的 MP4 拖入 MediaChef，选择「提取音频为 MP3」，先试 192 kbps，再点击「加入队列」。完成后从队列打开 clip.audio.mp3。原视频会保留，音频在本机处理。",
+      "把带音轨的 MP4 拖入 MediaChef，选择「提取音频为 MP3」，先试 192 kbps，再点击「提取音频为 MP3」。完成后从队列打开 clip.audio.mp3。原视频会保留，音频在本机处理。",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["怎么把 MP4 转成 MP3", "该选哪个码率", "为什么在自己的电脑上转", "常见问题"],
     stepsTitle: "怎么把 MP4 转成 MP3",
@@ -214,11 +214,11 @@ export const landings = {
       { h: "下载 MediaChef", p: "macOS、Windows 或 Linux 各一个文件。FFmpeg 已经在里面——不用另外安装，也不用往 PATH 里加东西。" },
       { h: "把 MP4 放进投放区", p: "MediaChef 用 ffprobe 读取文件，只保留合适的配方。带音轨的视频会立刻出现 MP3 卡片。" },
       { h: "选择「提取音频为 MP3」", p: "先试 192 kbps。文件大小更重要时可选 128，想减少压缩时可选 320。后续编辑或存档请保留原文件。" },
-      { h: "点击「加入队列」", p: "处理完成后，在队列中打开 clip.audio.mp3。队列会显示保存路径。" },
+      { h: "点击「提取音频为 MP3」", p: "处理完成后，在队列中打开 clip.audio.mp3。队列会显示保存路径。" },
     ],
     shotAlt:
-      "MediaChef 准备把 MP4 转成 MP3：投放区正等待视频文件，右侧是任务队列。",
-    shotCaption: "MP4 放进去的地方。MediaChef 读完文件后，配方就会出现。",
+      "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
+    shotCaption: "把 MP4 拖入窗口，在侧栏选择 MP3。",
     tableTitle: "该选哪个码率",
     tableLead:
       "这个配方提供三种码率。下表的体积按一小时音频计算——这是从码率直接算出来的，所以两小时的录音就是两倍。",
@@ -262,7 +262,7 @@ export const landings = {
     h1: "把音频转成文字 — 离线，在你自己的电脑上",
     crumb: "音频转文字",
     lead:
-      "先在「模型」中下载一个 Whisper 模型。把音频或视频拖入 MediaChef，选择「把音频转成文字」并点击「加入队列」生成纯文本 TXT。需要时间戳时，选择 SRT、WebVTT 或 JSON 菜谱。录音在本机处理。",
+      "先在「模型」中下载一个 Whisper 模型。把音频或视频拖入 MediaChef，选择「把音频转成文字」并点击「把音频转成文字」生成纯文本 TXT。需要时间戳时，选择 SRT、WebVTT 或 JSON 菜谱。录音在本机处理。",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["怎么转写一段录音", "该选哪个 Whisper 模型", "为什么在自己的电脑上转写", "常见问题"],
     outLabel: "TXT 转录示例",
@@ -274,11 +274,11 @@ export const landings = {
       { h: "选一个 Whisper 模型", p: "打开「模型」下载一个——small（488 MB）是均衡的默认选择。下载一次之后，断网也能转写。" },
       { h: "放入录音或视频", p: "音频和视频都行：MediaChef 会自己从视频里取出声音，所以会议录音和 MP4 走的是同一条路。" },
       { h: "选择你要的输出", p: "要 TXT 就用「把音频转成文字」，要带时间轴的字幕就用「把音频转成 SRT 字幕」或「把音频转成 WebVTT」，给工具用就选「把音频转成带时间的 JSON」。" },
-      { h: "点击「加入队列」", p: "队列会显示每个文件的保存路径。纯文本用 talk.transcript.txt。需要带时间的字幕时，打开相应任务生成的 .srt 或 .vtt。" },
+      { h: "点击「把音频转成文字」", p: "队列会显示每个文件的保存路径。纯文本用 talk.transcript.txt。需要带时间的字幕时，打开相应任务生成的 .srt 或 .vtt。" },
     ],
     shotAlt:
-      "转写前的 MediaChef：录音的投放区，侧边栏里是「模型」，Whisper 模型从那里下载。",
-    shotCaption: "模型放在侧边栏里——下载一次，之后就离线转写。",
+      "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
+    shotCaption: "在队列旁打开 Whisper 模型列表。下载一次即可离线转写。",
     tableTitle: "该选哪个 Whisper 模型",
     tableLead:
       "先试 small。若文本难以阅读，用同一小段录音比较模型。选择取决于录音和语言。",

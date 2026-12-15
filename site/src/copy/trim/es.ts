@@ -16,7 +16,7 @@ export default {
     { k: "Qué necesitas", v: `MediaChef ${FACTS.version} — una descarga, FFmpeg ya va dentro` },
     { k: "Funciona sin conexión", v: "Sí, del todo — la red no se toca en ningún momento" },
     { k: "Coste en calidad", v: "Ninguno. No se recodifica nada; el flujo se copia" },
-    { k: "Formato de tiempo", v: "HH:MM:SS. Deja el fin vacío para cortar hasta el final" },
+    { k: "Formato de tiempo", v: "HH:MM:SS" },
     { k: "Velocidad", v: "0,03–0,04 s en los ejemplos cortos de 1080p de abajo" },
     { k: "Qué obtienes", v: "clip.trim.mp4 junto al original, que se conserva" },
   ],
@@ -44,16 +44,16 @@ export default {
     },
     {
       h: "Elige «Recortar vídeo sin recodificar» e indica los tiempos",
-      p: "El campo de fin está en «Avanzado». Para un fragmento de 1:00 a 1:10, pon 00:01:00 y 00:01:10. Deja el fin vacío para conservar todo desde el inicio indicado hasta el final del archivo.",
+      p: "Indica ambos tiempos bajo la línea de tiempo. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Pulsa «Añadir a la cola»",
+      h: "Pulsa «Recortar vídeo sin recodificar»",
       p: "Al terminar, abre clip.trim.mp4. La cola muestra dónde se ha guardado el archivo. Por defecto queda junto al original. Si importa el inicio exacto, comprueba los primeros segundos.",
     },
   ],
   shotAlt:
-    "MediaChef listo para convertir: el tablero espera un archivo de vídeo y a la derecha está la cola de tareas.",
-  shotCaption: "El tablero donde cae el vídeo. Las recetas aparecen cuando MediaChef ha leído el archivo.",
+    "Pantalla principal de MediaChef 1.0 con zona de vídeo y audio, recetas y cola.",
+  shotCaption: "Arrastra un archivo a la ventana. El modo automático muestra las acciones compatibles.",
 
   tables: [
     {
@@ -108,9 +108,9 @@ export default {
       head: ["Lo que quieres", "Inicio", "Fin"],
       rows: [
         ["Los primeros treinta segundos", "00:00:00", "00:00:30"],
-        ["Desde 1:30 hasta el final del archivo", "00:01:30", "dejar vacío"],
+        ["Desde 1:30 hasta el final del archivo", "00:01:30", "fin del archivo"],
         ["Un minuto del medio de una grabación larga", "01:12:00", "01:13:00"],
-        ["La última parte, desde 2:05", "00:02:05", "dejar vacío"],
+        ["La última parte, desde 2:05", "00:02:05", "fin del archivo"],
       ],
       note:
         "El fin es una posición en la línea de tiempo, no una duración: para diez segundos empezando en el minuto uno, escribe 00:01:00 y 00:01:10, no 00:00:10.",
@@ -182,8 +182,8 @@ export default {
       a: "Como HH:MM:SS — horas, minutos, segundos. 00:01:30 es un minuto y medio. El fin es una posición, no una duración: para diez segundos empezando en el minuto uno, escribe 00:01:00 y 00:01:10.",
     },
     {
-      q: "¿Qué pasa si dejo el fin vacío?",
-      a: "Si dejas el fin vacío, conservas todo desde el inicio indicado hasta el final del archivo. Para quitar la parte final, introduce el momento en el que debe acabar el fragmento.",
+      q: "¿Cómo guardo el resto del vídeo?",
+      a: "Cambia el inicio y conserva el tiempo final original.",
     },
     {
       q: "¿Puedo quitar un trozo del medio y quedarme con el resto?",

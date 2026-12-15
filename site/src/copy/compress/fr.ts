@@ -47,13 +47,13 @@ export default {
       p: "Pour alléger le fichier, choisissez « Compresser la vidéo (préréglage de qualité) » et essayez 28. Pour une limite en Mo, choisissez « Compresser une vidéo à une taille donnée » et indiquez le maximum. L’application calcule le débit d’après la durée et peut réduire la résolution.",
     },
     {
-      h: "Cliquez sur « Ajouter à la file »",
+      h: "Cliquez sur « Compresser une vidéo à une taille donnée »",
       p: "Vérifiez la taille une fois le traitement terminé. La file indique l’emplacement du fichier. Par défaut, il est enregistré à côté de l’original. Le mode qualité crée clip.compressed.mp4. Le mode taille cible crée clip.small.mp4.",
     },
   ],
   shotAlt:
-    "MediaChef prêt à convertir : le plan de travail attend un fichier vidéo, la file des tâches est à droite.",
-  shotCaption: "Le plan de travail où la vidéo arrive. Les recettes apparaissent quand MediaChef a lu le fichier.",
+    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
+  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {

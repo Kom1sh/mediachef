@@ -47,13 +47,13 @@ export default {
       p: "Per ridurre il file, scegli «Comprimi video (preset di qualità)» e parti da 28. Per un limite in MB, scegli «Comprimi video a una dimensione» e inserisci il massimo. L’app calcola il bitrate in base alla durata e può abbassare la risoluzione.",
     },
     {
-      h: "Fai clic su «Aggiungi alla coda»",
+      h: "Fai clic su «Comprimi video a una dimensione»",
       p: "Al termine, controlla la dimensione del file. La coda mostra dove è stato salvato il file. Di norma si trova accanto all’originale. La modalità qualità crea clip.compressed.mp4. La modalità dimensione crea clip.small.mp4.",
     },
   ],
   shotAlt:
-    "MediaChef pronto a convertire: il piano attende un file video, a destra c'è la coda dei lavori.",
-  shotCaption: "Il piano su cui arriva il video. Le ricette compaiono quando MediaChef ha letto il file.",
+    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {

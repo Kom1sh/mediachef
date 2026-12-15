@@ -16,7 +16,7 @@ export default {
     { k: "Czego potrzebujesz", v: `MediaChef ${FACTS.version} — jedno pobranie, FFmpeg jest już w środku` },
     { k: "Działa offline", v: "Tak, w pełni — sieć nigdy nie jest ruszana" },
     { k: "Koszt jakości", v: "Zerowy. Nic nie jest kodowane od nowa, strumień jest kopiowany" },
-    { k: "Format czasu", v: "HH:MM:SS. Puste pole końca oznacza: do końca pliku" },
+    { k: "Format czasu", v: "HH:MM:SS" },
     { k: "Szybkość", v: "0,03–0,04 s dla krótkich przykładów 1080p poniżej" },
     { k: "Co dostajesz", v: "clip.trim.mp4 obok oryginału, który zostaje na miejscu" },
   ],
@@ -44,16 +44,16 @@ export default {
     },
     {
       h: "Wybierz „Przytnij wideo bez ponownego kodowania” i podaj czasy",
-      p: "Pole końca znajduje się w sekcji „Zaawansowane”. Dla odcinka od 1:00 do 1:10 wpisz 00:01:00 i 00:01:10. Zostaw pole końca puste, aby zachować wszystko od wskazanego początku do końca pliku.",
+      p: "Ustaw oba czasy pod osią czasu. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Kliknij „Dodaj do kolejki”",
+      h: "Kliknij „Przytnij wideo bez ponownego kodowania”",
       p: "Po zakończeniu otwórz clip.trim.mp4. Kolejka pokazuje ścieżkę wyniku. Domyślnie plik trafia obok oryginału. Jeśli zależy Ci na dokładnym początku, sprawdź pierwsze sekundy.",
     },
   ],
   shotAlt:
-    "MediaChef gotowy do konwersji: blat czeka na plik wideo, po prawej kolejka zadań.",
-  shotCaption: "Blat, na który trafia film. Przepisy pojawiają się, gdy MediaChef przeczyta plik.",
+    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
+  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {
@@ -108,9 +108,9 @@ export default {
       head: ["Czego chcesz", "Początek", "Koniec"],
       rows: [
         ["Pierwsze trzydzieści sekund", "00:00:00", "00:00:30"],
-        ["Od 1:30 do końca pliku", "00:01:30", "zostaw puste"],
+        ["Od 1:30 do końca pliku", "00:01:30", "koniec pliku"],
         ["Minuta ze środka długiego nagrania", "01:12:00", "01:13:00"],
-        ["Końcówka, od 2:05", "00:02:05", "zostaw puste"],
+        ["Końcówka, od 2:05", "00:02:05", "koniec pliku"],
       ],
       note:
         "Koniec to pozycja na osi czasu, a nie długość: żeby wziąć dziesięć sekund od pierwszej minuty, wpisz 00:01:00 i 00:01:10, a nie 00:00:10.",
@@ -182,8 +182,8 @@ export default {
       a: "W formacie HH:MM:SS — godziny, minuty, sekundy. 00:01:30 to półtorej minuty. Koniec to pozycja, a nie długość: żeby wziąć dziesięć sekund od pierwszej minuty, wpisz 00:01:00 i 00:01:10.",
     },
     {
-      q: "Co się stanie, jeśli zostawię koniec pusty?",
-      a: "Puste pole końca zachowuje wszystko od wybranego początku do końca pliku. Aby odciąć końcówkę, podaj moment, w którym klip ma się skończyć.",
+      q: "Jak zachować resztę filmu?",
+      a: "Ustaw początek i zachowaj pierwotny czas końca pliku.",
     },
     {
       q: "Czy mogę wyciąć kawałek ze środka i zostawić resztę?",

@@ -44,7 +44,7 @@ export default {
     },
     {
       h: "Press the hotkey anywhere",
-      p: "It works while MediaChef is in the background, or its window closed. Two ways to use it: hold the key while you speak, or tap it once to start and once again to stop — whichever suits the length of the thought.",
+      p: "Press the shortcut to start, then press it again to finish. Select Hold in Dictation if you prefer to hold the key while speaking.",
     },
     {
       h: "Speak",
@@ -175,7 +175,7 @@ export default {
     },
     {
       q: "Which hotkey does it use?",
-      a: "Right ⌥ on macOS, Right Ctrl on Windows and Ctrl+Alt+D on Linux (X11) by default. Hold the key while speaking or press once to start and once more to stop.",
+      a: "Right ⌥ on macOS, Right Ctrl on Windows and Ctrl+Alt+D on Linux (X11) by default. Press the shortcut to start, then press it again to finish. Select Hold in Dictation if you prefer to hold the key while speaking.",
     },
     {
       q: "Does it work on Windows and Linux?",

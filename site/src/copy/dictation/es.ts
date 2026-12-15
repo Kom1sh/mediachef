@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Pulsar el atajo en cualquier sitio",
-      p: "Funciona con MediaChef en segundo plano o con su ventana cerrada. Dos maneras: mantener la tecla mientras habla, o pulsarla una vez para empezar y otra para parar, según lo largo que sea el pensamiento.",
+      p: "Pulsa la tecla para empezar y vuelve a pulsarla para terminar. Si prefieres mantenerla pulsada, selecciona ese modo en Dictado.",
     },
     {
       h: "Hablar",
@@ -171,7 +171,7 @@ export default {
     },
     {
       q: "¿Qué combinación usa?",
-      a: "Por defecto se usa ⌥ derecho en macOS, Ctrl derecho en Windows y Ctrl+Alt+D en Linux (X11). Mantén la tecla pulsada al hablar o pulsa una vez para empezar y otra para terminar.",
+      a: "Por defecto se usa ⌥ derecho en macOS, Ctrl derecho en Windows y Ctrl+Alt+D en Linux (X11). Pulsa la tecla para empezar y vuelve a pulsarla para terminar. Si prefieres mantenerla pulsada, selecciona ese modo en Dictado.",
     },
     {
       q: "¿Funciona en Windows y Linux?",

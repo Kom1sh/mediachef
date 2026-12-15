@@ -11,7 +11,7 @@ export default {
   crumb: "视频转 GIF",
 
   answer:
-    "将 MP4 或其他受支持的视频拖入 MediaChef，选择「视频转 GIF」。先试每秒 15 帧、宽 480 像素，再点击「加入队列」。队列会显示 clip.video-to-gif.gif 的保存位置。GIF 没有声音。文件太大时，可以缩短片段或降低宽度。",
+    "将 MP4 或其他受支持的视频拖入 MediaChef，选择「视频转 GIF」。先试每秒 15 帧、宽 480 像素，再点击「视频转 GIF」。队列会显示 clip.video-to-gif.gif 的保存位置。GIF 没有声音。文件太大时，可以缩短片段或降低宽度。",
 
   facts: [
     { k: "需要什么", v: `MediaChef ${FACTS.version} — 一个下载包，FFmpeg 已在里面` },
@@ -48,12 +48,12 @@ export default {
       p: "两个设置：每秒帧数和以像素为单位的宽度。高度按宽度换算，比例不会变形——16:9 的片段宽 480 时输出 480×270。",
     },
     {
-      h: "点击「加入队列」",
+      h: "点击「视频转 GIF」",
       p: "处理完成后，在队列中打开 clip.video-to-gif.gif。队列会显示保存路径。",
     },
   ],
-  shotAlt: "MediaChef 已准备好转换：工作区等待视频文件，右侧是任务队列。",
-  shotCaption: "视频落下的工作区。MediaChef 读完文件后，菜谱才会出现。",
+  shotAlt: "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
+  shotCaption: "把文件拖入窗口，自动模式会显示适用的操作。",
 
   tables: [
     {

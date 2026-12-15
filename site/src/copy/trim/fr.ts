@@ -16,7 +16,7 @@ export default {
     { k: "Ce qu'il faut", v: `MediaChef ${FACTS.version} — un téléchargement, FFmpeg est déjà dedans` },
     { k: "Fonctionne hors ligne", v: "Oui, entièrement — le réseau n'est jamais sollicité" },
     { k: "Coût en qualité", v: "Aucun. Rien n'est réencodé ; le flux est copié" },
-    { k: "Format d'heure", v: "HH:MM:SS. Laissez la fin vide pour couper jusqu'au bout" },
+    { k: "Format d'heure", v: "HH:MM:SS" },
     { k: "Vitesse", v: "0,03 à 0,04 s pour les courts exemples en 1080p ci-dessous" },
     { k: "Ce que vous obtenez", v: "clip.trim.mp4 à côté de l'original, qui est conservé" },
   ],
@@ -44,16 +44,16 @@ export default {
     },
     {
       h: "Choisissez « Découper la vidéo sans réencodage » et saisissez les temps",
-      p: "Le champ de fin se trouve dans « Avancé ». Pour un passage de 1:00 à 1:10, saisissez 00:01:00 et 00:01:10. Laissez la fin vide pour conserver tout le passage à partir du début indiqué.",
+      p: "Réglez les deux points sous la chronologie. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Cliquez sur « Ajouter à la file »",
+      h: "Cliquez sur « Découper la vidéo sans réencodage »",
       p: "Une fois le traitement terminé, ouvrez clip.trim.mp4. La file indique l’emplacement du fichier. Par défaut, il est enregistré à côté de l’original. Si le point de départ est important, vérifiez les premières secondes.",
     },
   ],
   shotAlt:
-    "MediaChef prêt à convertir : le plan de travail attend un fichier vidéo, la file des tâches est à droite.",
-  shotCaption: "Le plan de travail où la vidéo arrive. Les recettes apparaissent quand MediaChef a lu le fichier.",
+    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
+  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {
@@ -108,9 +108,9 @@ export default {
       head: ["Ce que vous voulez", "Début", "Fin"],
       rows: [
         ["Les trente premières secondes", "00:00:00", "00:00:30"],
-        ["De 1:30 jusqu'à la fin du fichier", "00:01:30", "laisser vide"],
+        ["De 1:30 jusqu'à la fin du fichier", "00:01:30", "fin du fichier"],
         ["Une minute au milieu d'un long enregistrement", "01:12:00", "01:13:00"],
-        ["La dernière partie, à partir de 2:05", "00:02:05", "laisser vide"],
+        ["La dernière partie, à partir de 2:05", "00:02:05", "fin du fichier"],
       ],
       note:
         "La fin est une position sur la ligne de temps, pas une durée : pour dix secondes à partir de la première minute, écrivez 00:01:00 et 00:01:10, pas 00:00:10.",
@@ -182,8 +182,8 @@ export default {
       a: "Au format HH:MM:SS — heures, minutes, secondes. 00:01:30 fait une minute trente. La fin est une position, pas une durée : pour dix secondes à partir de la première minute, écrivez 00:01:00 et 00:01:10.",
     },
     {
-      q: "Que se passe-t-il si je laisse la fin vide ?",
-      a: "Une fin vide conserve tout à partir du début indiqué. Pour retirer la fin de l’enregistrement, saisissez le moment auquel le passage doit s’arrêter.",
+      q: "Comment garder la fin de la vidéo ?",
+      a: "Réglez le début et conservez l’heure de fin d’origine.",
     },
     {
       q: "Puis-je retirer un morceau au milieu et garder le reste ?",

@@ -47,13 +47,13 @@ export default {
       p: "Für eine kleinere Datei wählen Sie „Video komprimieren (Qualitätsvorgabe)“ und beginnen mit 28. Bei einem Limit wählen Sie „Video auf eine Dateigröße komprimieren“ und geben es in MB ein. MediaChef berechnet die Bitrate aus der Dauer und kann die Auflösung senken.",
     },
     {
-      h: "Klicken Sie auf „Zur Warteschlange“",
+      h: "Klicken Sie auf „Video auf eine Dateigröße komprimieren“",
       p: "Prüfen Sie nach Abschluss die Dateigröße. Die Warteschlange zeigt den Speicherort. Standardmäßig liegt die Ausgabe neben dem Original. Die Qualitätsvorgabe erstellt clip.compressed.mp4. Die Zielgröße erstellt clip.small.mp4.",
     },
   ],
   shotAlt:
-    "MediaChef bereit zum Umwandeln: die Arbeitsfläche wartet auf eine Videodatei, rechts die Warteschlange.",
-  shotCaption: "Die Arbeitsfläche, auf die das Video kommt. Rezepte erscheinen, sobald MediaChef die Datei gelesen hat.",
+    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
+  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {

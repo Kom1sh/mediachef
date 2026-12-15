@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Appuyer sur le raccourci n'importe où",
-      p: "Ça fonctionne avec MediaChef en arrière-plan ou sa fenêtre fermée. Deux façons : maintenir la touche pendant que vous parlez, ou appuyer une fois pour démarrer et une fois pour arrêter — selon la longueur de la pensée.",
+      p: "Appuyez sur la touche pour commencer puis à nouveau pour terminer. Vous pouvez choisir de la maintenir enfoncée dans les réglages de dictée.",
     },
     {
       h: "Parler",
@@ -171,7 +171,7 @@ export default {
     },
     {
       q: "Quelle combinaison utilise-t-elle ?",
-      a: "Par défaut, ⌥ droit sous macOS, Ctrl droit sous Windows et Ctrl+Alt+D sous Linux (X11). Maintenez la touche en parlant ou appuyez une fois pour commencer et une autre fois pour arrêter.",
+      a: "Par défaut, ⌥ droit sous macOS, Ctrl droit sous Windows et Ctrl+Alt+D sous Linux (X11). Appuyez sur la touche pour commencer puis à nouveau pour terminer. Vous pouvez choisir de la maintenir enfoncée dans les réglages de dictée.",
     },
     {
       q: "Est-ce que ça marche sous Windows et Linux ?",

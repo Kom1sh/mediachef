@@ -11,7 +11,7 @@ export default {
   crumb: "Wideo na GIF",
 
   answer:
-    "Przeciągnij MP4 lub inny obsługiwany film do MediaChef i wybierz „Wideo na GIF”. Zacznij od 15 kl./s i szerokości 480 px, a następnie kliknij „Dodaj do kolejki”. Kolejka pokaże, gdzie zapisano clip.video-to-gif.gif. GIF nie ma dźwięku. Gdy plik jest za duży, skróć klip lub zmniejsz szerokość.",
+    "Przeciągnij MP4 lub inny obsługiwany film do MediaChef i wybierz „Wideo na GIF”. Zacznij od 15 kl./s i szerokości 480 px, a następnie kliknij „Wideo na GIF”. Kolejka pokaże, gdzie zapisano clip.video-to-gif.gif. GIF nie ma dźwięku. Gdy plik jest za duży, skróć klip lub zmniejsz szerokość.",
 
   facts: [
     { k: "Co jest potrzebne", v: `MediaChef ${FACTS.version} — jedno pobranie, FFmpeg jest już w środku` },
@@ -48,13 +48,13 @@ export default {
       p: "Dwa ustawienia: klatki na sekundę i szerokość w pikselach. Wysokość liczy się z szerokości, proporcje zostają — klip 16:9 przy szerokości 480 wyjdzie 480×270.",
     },
     {
-      h: "Kliknij „Dodaj do kolejki”",
+      h: "Kliknij „Wideo na GIF”",
       p: "Po zakończeniu otwórz clip.video-to-gif.gif z kolejki. W kolejce widać ścieżkę pliku.",
     },
   ],
   shotAlt:
-    "MediaChef gotowy do konwersji: pole czeka na plik wideo, po prawej kolejka zadań.",
-  shotCaption: "Pole, na które trafia wideo. Przepisy pojawiają się, gdy MediaChef przeczyta plik.",
+    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
+  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {

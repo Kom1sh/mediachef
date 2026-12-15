@@ -31,9 +31,9 @@ export const ui = {
     { n: "3", h: "Ergebnis abholen", p: "Die Datei landet neben dem Original — oder in einem Ordner Ihrer Wahl. Die Warteschlange zeigt Fortschritt, Restzeit und den Pfad des Ergebnisses." },
   ],
   shotAlt:
-    "Hauptfenster von MediaChef: Seitenleiste mit Konvertierung, Modellen und Einstellungen, eine Ablagefläche für Dateien und die Aufgabenliste rechts.",
+    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
   shotCaption:
-    "Das echte Fenster, im selben Farbschema, in dem Sie gerade lesen. Die Ablagefläche in der Mitte, die Warteschlange rechts, die Engines bereits eingebaut.",
+    "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
   outTitle: "Was die App sofort kann",
   outLead:
     `${FACTS.recipeCount} Rezepte sind eingebaut. Jedes ist eine echte FFmpeg- oder Whisper-Aufgabe mit bereits gesetzten Parametern, und jedes schreibt sein Ergebnis neben Ihre Datei als {Name}.{was}.{Endung}.`,
@@ -100,7 +100,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "Konvertierung · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "Spracherkennung · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~68 MB · Installer ~83 MB · AppImage ~183 MB · deb ~120 MB" },
+    { k: "macOS · Windows · Linux", v: "dmg ~88 MB · Installer ~104 MB · AppImage ~204 MB · deb ~141 MB" },
   ],
   ossNotice: "Genaue Versionen und Lizenzen aller eingebauten Teile — NOTICE.md",
   faqTitle: "Häufige Fragen",
@@ -206,7 +206,7 @@ export const landings = {
     h1: "MP4 in MP3 umwandeln — kostenlos, offline, auf Ihrem Rechner",
     crumb: "MP4 in MP3",
     lead:
-      "Ziehen Sie ein MP4 mit Audiospur in MediaChef. Wählen Sie „Audio als MP3 extrahieren“, beginnen Sie mit 192 kbit/s und klicken Sie auf „Zur Warteschlange“. Öffnen Sie anschließend clip.audio.mp3 aus der Warteschlange. Das Originalvideo bleibt erhalten und der Ton wird auf Ihrem Rechner verarbeitet.",
+      "Ziehen Sie ein MP4 mit Audiospur in MediaChef. Wählen Sie „Audio als MP3 extrahieren“, beginnen Sie mit 192 kbit/s und klicken Sie auf „Audio als MP3 extrahieren“. Öffnen Sie anschließend clip.audio.mp3 aus der Warteschlange. Das Originalvideo bleibt erhalten und der Ton wird auf Ihrem Rechner verarbeitet.",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["MP4 in MP3 umwandeln", "Welche Bitrate wählen", "Warum auf dem eigenen Rechner", "Fragen"],
     stepsTitle: "MP4 in MP3 umwandeln — Schritt für Schritt",
@@ -214,11 +214,11 @@ export const landings = {
       { h: "MediaChef herunterladen", p: "Eine Datei für macOS, Windows oder Linux. FFmpeg ist bereits drin — nichts separat zu installieren, nichts in den PATH einzutragen." },
       { h: "MP4 ablegen", p: "MediaChef liest die Datei mit ffprobe und behält nur die passenden Rezepte. Ein Video mit Tonspur bekommt die MP3-Karte sofort." },
       { h: "„Audio als MP3 extrahieren“ wählen", p: "Beginnen Sie mit 192 kbit/s. Versuchen Sie 128 für kleinere Dateien oder 320 für weniger Kompression. Behalten Sie das Original zur Bearbeitung oder Archivierung." },
-      { h: "Klicken Sie auf „Zur Warteschlange“", p: "Öffnen Sie nach Abschluss clip.audio.mp3 aus der Warteschlange. Dort sehen Sie den Speicherort." },
+      { h: "Klicken Sie auf „Audio als MP3 extrahieren“", p: "Öffnen Sie nach Abschluss clip.audio.mp3 aus der Warteschlange. Dort sehen Sie den Speicherort." },
     ],
     shotAlt:
-      "MediaChef bereit zur Umwandlung von MP4 in MP3: die Ablagefläche wartet auf eine Videodatei, rechts die Aufgabenliste.",
-    shotCaption: "Die Fläche, auf der das MP4 landet. Die Rezepte erscheinen, sobald MediaChef die Datei gelesen hat.",
+      "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
+    shotCaption: "Ziehe eine MP4-Datei ins Fenster und wähle MP3 in der Seitenleiste.",
     tableTitle: "Welche Bitrate wählen",
     tableLead:
       "Das Rezept bietet drei Bitraten. Die Größen unten gelten für eine Stunde Audio — reine Rechnung aus der Bitrate, eine zweistündige Aufnahme wiegt also schlicht das Doppelte.",
@@ -262,7 +262,7 @@ export const landings = {
     h1: "Audio in Text transkribieren — offline, auf dem eigenen Rechner",
     crumb: "Audio in Text",
     lead:
-      "Laden Sie unter „Modelle“ einmalig ein Whisper-Modell. Ziehen Sie eine Audio- oder Videodatei in MediaChef, wählen Sie „Audio in Text transkribieren“ und klicken Sie für eine TXT-Datei auf „Zur Warteschlange“. Für Zeitmarken wählen Sie SRT, WebVTT oder JSON. Die Aufnahme bleibt auf Ihrem Rechner.",
+      "Laden Sie unter „Modelle“ einmalig ein Whisper-Modell. Ziehen Sie eine Audio- oder Videodatei in MediaChef, wählen Sie „Audio in Text transkribieren“ und klicken Sie für eine TXT-Datei auf „Audio in Text transkribieren“. Für Zeitmarken wählen Sie SRT, WebVTT oder JSON. Die Aufnahme bleibt auf Ihrem Rechner.",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["Eine Aufnahme transkribieren", "Welches Whisper-Modell wählen", "Warum lokal transkribieren", "Fragen"],
     outLabel: "Beispiel für ein TXT-Transkript",
@@ -274,11 +274,11 @@ export const landings = {
       { h: "Whisper-Modell wählen", p: "Öffnen Sie „Modelle“ und laden Sie eines — small (488 MB) ist die ausgewogene Vorgabe. Einmal geladen, danach transkribiert die App mit abgeschaltetem Netz." },
       { h: "Aufnahme oder Video ablegen", p: "Audio und Video gehen beide: MediaChef holt den Ton aus einem Video selbst heraus, ein Meeting-Mitschnitt und ein MP4 nehmen denselben Weg." },
       { h: "Gewünschte Ausgabe wählen", p: "„Audio in Text transkribieren“ für TXT, „Audio in SRT-Untertitel transkribieren“ oder „Audio in WebVTT transkribieren“ für Untertitel mit Zeitmarken, „Audio in JSON mit Zeitmarken“ für eigene Werkzeuge." },
-      { h: "Klicken Sie auf „Zur Warteschlange“", p: "Die Warteschlange zeigt den Speicherort jeder Datei. Für reinen Text öffnen Sie talk.transcript.txt. Für Untertitel öffnen Sie die .srt- oder .vtt-Datei des jeweiligen Auftrags." },
+      { h: "Klicken Sie auf „Audio in Text transkribieren“", p: "Die Warteschlange zeigt den Speicherort jeder Datei. Für reinen Text öffnen Sie talk.transcript.txt. Für Untertitel öffnen Sie die .srt- oder .vtt-Datei des jeweiligen Auftrags." },
     ],
     shotAlt:
-      "MediaChef vor der Transkription: die Ablagefläche für eine Aufnahme, in der Seitenleiste „Modelle“, wo Whisper-Modelle geladen werden.",
-    shotCaption: "Die Modelle sitzen in der Seitenleiste — einmal laden, danach offline transkribieren.",
+      "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
+    shotCaption: "Öffne die Whisper-Modelle neben der Warteschlange. Lade ein Modell einmal herunter, um offline zu transkribieren.",
     tableTitle: "Welches Whisper-Modell wählen",
     tableLead:
       "Beginnen Sie mit small. Ist der Text schwer lesbar, vergleichen Sie die Modelle am selben kurzen Ausschnitt. Die Wahl hängt von Aufnahme und Sprache ab.",
