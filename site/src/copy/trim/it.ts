@@ -16,7 +16,7 @@ export default {
     { k: "Cosa serve", v: `MediaChef ${FACTS.version} — un download, FFmpeg è già dentro` },
     { k: "Funziona offline", v: "Sì, del tutto — la rete non viene mai toccata" },
     { k: "Costo in qualità", v: "Nessuno. Non si ricodifica niente, il flusso viene copiato" },
-    { k: "Formato orario", v: "HH:MM:SS. Fine vuota significa: fino alla fine del file" },
+    { k: "Formato orario", v: "HH:MM:SS" },
     { k: "Velocità", v: "0,03–0,04 s per i brevi esempi in 1080p qui sotto" },
     { k: "Cosa ottieni", v: "clip.trim.mp4 accanto all'originale, che resta al suo posto" },
   ],
@@ -44,16 +44,16 @@ export default {
     },
     {
       h: "Scegli «Taglia il video senza ricodificare» e inserisci i tempi",
-      p: "Il campo Fine è in «Avanzate». Per un tratto da 1:00 a 1:10, inserisci 00:01:00 e 00:01:10. Lascia vuota la fine per conservare tutto dal punto di inizio al termine del file.",
+      p: "Imposta i due tempi sotto la linea temporale. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Fai clic su «Aggiungi alla coda»",
+      h: "Fai clic su «Taglia il video senza ricodificare»",
       p: "Al termine, apri clip.trim.mp4. La coda mostra dove è stato salvato il file. Di norma si trova accanto all’originale. Controlla i primi secondi se ti serve un inizio preciso.",
     },
   ],
   shotAlt:
-    "MediaChef pronto a convertire: il piano di lavoro aspetta un file video, la coda dei lavori è a destra.",
-  shotCaption: "Il piano di lavoro dove arriva il video. Le ricette compaiono quando MediaChef ha letto il file.",
+    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {
@@ -108,9 +108,9 @@ export default {
       head: ["Cosa vuoi", "Inizio", "Fine"],
       rows: [
         ["I primi trenta secondi", "00:00:00", "00:00:30"],
-        ["Da 1:30 fino alla fine del file", "00:01:30", "lascia vuoto"],
+        ["Da 1:30 fino alla fine del file", "00:01:30", "fine del file"],
         ["Un minuto in mezzo a una lunga registrazione", "01:12:00", "01:13:00"],
-        ["La coda finale, da 2:05", "00:02:05", "lascia vuoto"],
+        ["La coda finale, da 2:05", "00:02:05", "fine del file"],
       ],
       note:
         "La fine è una posizione sulla linea del tempo, non una durata: per dieci secondi a partire dal primo minuto scrivi 00:01:00 e 00:01:10, non 00:00:10.",
@@ -182,8 +182,8 @@ export default {
       a: "In formato HH:MM:SS — ore, minuti, secondi. 00:01:30 è un minuto e mezzo. La fine è una posizione, non una durata: per dieci secondi a partire dal primo minuto scrivi 00:01:00 e 00:01:10.",
     },
     {
-      q: "Cosa succede se lascio la fine vuota?",
-      a: "Lascia vuota la fine per conservare tutto dal punto di inizio. Per togliere la coda della registrazione, indica il momento in cui il tratto deve finire.",
+      q: "Come salvo il resto del video?",
+      a: "Imposta l’inizio e mantieni il tempo di fine originale.",
     },
     {
       q: "Posso togliere un pezzo in mezzo e tenere il resto?",

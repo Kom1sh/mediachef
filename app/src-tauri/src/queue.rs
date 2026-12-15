@@ -42,11 +42,13 @@ pub enum JobSpec {
     },
     Whisper {
         job: WhisperJob,
+        clip: Option<[f64; 2]>,
     },
     /// A transcription drawn into the video (`burn::run_burn`). Whisper-lane work —
     /// most of its time is the transcription — and a whisper job to the frontend.
     Burn {
         job: BurnJob,
+        clip: Option<[f64; 2]>,
     },
 }
 
@@ -266,6 +268,7 @@ impl Queue {
                 duration_s: Some(1.0),
             },
             "whisper" => JobSpec::Whisper {
+                clip: None,
                 job: WhisperJob {
                     input: PathBuf::from("i"),
                     output: PathBuf::from(format!("o{n}")),
@@ -448,6 +451,7 @@ impl Queue {
                     self.finish(id, "done", None, None);
                 }
             }
+            Err(_) if cancel.is_cancelled() => self.finish(id, "cancelled", None, None),
             Err(e) => {
                 let human = mediachef_core::errors::humanize(&e);
                 self.finish(

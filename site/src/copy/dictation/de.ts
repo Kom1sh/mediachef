@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Kurzbefehl irgendwo drücken",
-      p: "Funktioniert mit MediaChef im Hintergrund oder mit geschlossenem Fenster. Zwei Wege: die Taste halten, während Sie sprechen, oder einmal zum Starten und einmal zum Stoppen drücken — je nachdem, wie lang der Gedanke ist.",
+      p: "Drücke die Taste zum Starten und erneut zum Beenden. In den Diktateinstellungen kannst du stattdessen den Modus zum Gedrückthalten auswählen.",
     },
     {
       h: "Sprechen",

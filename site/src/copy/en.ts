@@ -33,9 +33,9 @@ export const ui = {
     { n: "3", h: "Take the result", p: "The file lands next to the original — or in a folder you choose. The queue shows progress, time left and where the output went." },
   ],
   shotAlt:
-    "MediaChef main screen: sidebar with Convert, Models and Settings, a drop board for files, and the task queue on the right.",
+    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
   shotCaption:
-    "The real window, shown in the theme you are reading in. Drop board in the middle, queue on the right, engines already inside.",
+    "Drop a file into the window. Auto mode shows the actions available for that file.",
   outTitle: "What it does out of the box",
   outLead: `${FACTS.recipeCount} recipes ship with the app. Each one is a real FFmpeg or Whisper job with the parameters already filled in, and each one writes its result next to your file as {name}.{what}.{ext}.`,
   outHead: ["Direction", "Recipe in the app", "What you get"],
@@ -103,7 +103,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "conversion · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "speech recognition · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~68 MB · installer ~83 MB · AppImage ~183 MB · deb ~120 MB" },
+    { k: "macOS · Windows · Linux", v: "dmg ~88 MB · installer ~104 MB · AppImage ~204 MB · deb ~141 MB" },
   ],
   ossNotice: "Exact versions and licenses of everything bundled — NOTICE.md",
   faqTitle: "Questions, answered",
@@ -216,7 +216,7 @@ export const landings = {
     h1: "Convert MP4 to MP3 — free, offline, on your computer",
     crumb: "MP4 to MP3",
     lead:
-      "Drop an MP4 with an audio track into MediaChef. Choose “Extract audio to MP3”, start at 192 kbps and click “Add to queue”. Open clip.audio.mp3 from the queue when it finishes. The original video is kept and the audio is processed on your computer.",
+      "Drop an MP4 with an audio track into MediaChef. Choose “Extract audio to MP3”, start at 192 kbps and click “Extract audio to MP3”. Open clip.audio.mp3 from the queue when it finishes. The original video is kept and the audio is processed on your computer.",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["How to convert MP4 to MP3", "Which bitrate to pick", "Why convert on your computer", "FAQ"],
     stepsTitle: "How to convert MP4 to MP3",
@@ -224,11 +224,11 @@ export const landings = {
       { h: "Download MediaChef", p: "One file for macOS, Windows or Linux. FFmpeg is already inside — nothing to install separately, nothing to add to PATH." },
       { h: "Drop the MP4 on the board", p: "MediaChef reads the file with ffprobe and keeps only the recipes that suit it. A video with an audio track gets the MP3 card straight away." },
       { h: "Pick “Extract audio to MP3”", p: "Start with 192 kbps. Try 128 kbps when the file size matters more, or 320 kbps for less compression. Keep the original for editing or archiving." },
-      { h: "Click “Add to queue”", p: "Open clip.audio.mp3 from the queue when the job finishes. The queue shows the saved path." },
+      { h: "Click “Extract audio to MP3”", p: "Open clip.audio.mp3 from the queue when the job finishes. The queue shows the saved path." },
     ],
     shotAlt:
-      "MediaChef ready to convert MP4 to MP3: the drop board waiting for a video file, with the task queue on the right.",
-    shotCaption: "The board where the MP4 goes. Recipes appear once MediaChef has read the file.",
+      "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
+    shotCaption: "Drop an MP4 into the window and choose MP3 in the sidebar.",
     tableTitle: "Which bitrate to pick",
     tableLead:
       "The recipe offers three bitrates. Sizes below are for one hour of audio — arithmetic from the bitrate, so a two-hour recording is simply double.",
@@ -272,7 +272,7 @@ export const landings = {
     h1: "Transcribe audio to text — offline, on your own computer",
     crumb: "Audio to text",
     lead:
-      "Download a Whisper model in “Models” once. Drop an audio or video file into MediaChef, choose “Transcribe audio to text” and click “Add to queue” for a plain TXT transcript. Choose the SRT, WebVTT or JSON recipe if you need timestamps. The recording is processed on your computer.",
+      "Download a Whisper model in “Models” once. Drop an audio or video file into MediaChef, choose “Transcribe audio to text” and click “Transcribe audio to text” for a plain TXT transcript. Choose the SRT, WebVTT or JSON recipe if you need timestamps. The recording is processed on your computer.",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["How to transcribe a recording", "Which Whisper model to pick", "Why transcribe on your computer", "FAQ"],
     outLabel: "Example TXT transcript",
@@ -284,11 +284,11 @@ export const landings = {
       { h: "Pick a Whisper model", p: "Open Models and download one — small (488 MB) is the balanced default. It downloads once; after that transcription works with the network off." },
       { h: "Drop the recording or the video", p: "Audio and video both work: MediaChef reads the sound out of a video itself, so a meeting recording and an MP4 take the same path." },
       { h: "Choose the output you need", p: "“Transcribe audio to text” for TXT, “Transcribe audio to SRT subtitles” or “Transcribe audio to WebVTT” for timed captions, “Transcribe audio to JSON with timings” for tooling." },
-      { h: "Click “Add to queue”", p: "The queue shows each saved file. For a plain text result, open talk.transcript.txt. For separate timed subtitles, open the .srt or .vtt from that job." },
+      { h: "Click “Transcribe audio to text”", p: "The queue shows each saved file. For a plain text result, open talk.transcript.txt. For separate timed subtitles, open the .srt or .vtt from that job." },
     ],
     shotAlt:
-      "MediaChef before transcription: the drop board for a recording, with Models in the sidebar where Whisper models are downloaded.",
-    shotCaption: "Models live in the sidebar — download once, transcribe offline afterwards.",
+      "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
+    shotCaption: "Open Whisper models next to the queue. Download a model once to transcribe offline.",
     tableTitle: "Which Whisper model to pick",
     tableLead:
       "Start with small. Compare models on the same short excerpt if the first result is hard to read. The best choice depends on the recording and language.",

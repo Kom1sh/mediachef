@@ -13,7 +13,7 @@ export default {
   crumb: "Compress video",
 
   answer:
-    "Drop a video into MediaChef. To make it smaller, choose “Compress video (quality preset)” and start at CRF 28. If the file has to fit a limit such as 8 MB, choose “Compress video to a file size” and enter that number as Target size. Click “Add to queue”, then check the size of the new MP4. The original stays on your computer.",
+    "Drop a video into MediaChef. To make it smaller, choose “Compress video (quality preset)” and start at CRF 28. If the file has to fit a limit such as 8 MB, choose “Compress video to a file size” and enter that number as Target size. Click “Compress video to a file size”, then check the size of the new MP4. The original stays on your computer.",
 
   facts: [
     { k: "What you need", v: `MediaChef ${FACTS.version} — one download, FFmpeg is already inside` },
@@ -50,13 +50,13 @@ export default {
       p: "For a smaller file, choose “Compress video (quality preset)” and start at 28. For a limit in MB, choose “Compress video to a file size” and enter the cap under Target size. The app calculates the bitrate from the clip’s length and may reduce the resolution to fit the budget.",
     },
     {
-      h: "Click “Add to queue”",
+      h: "Click “Compress video to a file size”",
       p: "Check the result once the job finishes. The queue shows the output path. By default the file is saved beside the source. The quality preset writes clip.compressed.mp4. The size recipe writes clip.small.mp4. In a test on a noisy 20-second 720p clip with audio, an 8 MB target produced a 7.36 MB MP4.",
     },
   ],
   shotAlt:
-    "MediaChef ready to convert: the board waits for a video file, the job queue is on the right.",
-  shotCaption: "The board a video goes onto. Recipes appear once MediaChef has read the file.",
+    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
+  shotCaption: "Drop a file into the window. Auto mode shows the actions available for that file.",
 
   tables: [
     {

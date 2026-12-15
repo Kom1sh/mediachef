@@ -10,7 +10,7 @@ export default {
   crumb: "Wideo na SRT",
 
   answer:
-    "Pobierz raz model Whisper w zakładce „Modele” i przeciągnij film do MediaChef. Wybierz „Zrób napisy SRT do wideo” i kliknij „Dodaj do kolejki”, aby utworzyć clip.subs.srt. Sprawdź nazwy i czasy w edytorze. Jeśli napisy mają być częścią obrazu, użyj „Wtop napisy w wideo”. Ten przepis tworzy napisy na nowo na podstawie dźwięku. Nie korzysta z poprawionego pliku .srt.",
+    "Pobierz raz model Whisper w zakładce „Modele” i przeciągnij film do MediaChef. Wybierz „Zrób napisy SRT do wideo” i kliknij „Zrób napisy SRT do wideo”, aby utworzyć clip.subs.srt. Sprawdź nazwy i czasy w edytorze. Jeśli napisy mają być częścią obrazu, użyj „Wtop napisy w wideo”. Ten przepis tworzy napisy na nowo na podstawie dźwięku. Nie korzysta z poprawionego pliku .srt.",
 
   facts: [
     { k: "Czego potrzebujesz", v: `MediaChef ${FACTS.version} plus jednorazowe pobranie modelu` },
@@ -47,13 +47,13 @@ export default {
       p: "„Zrób napisy SRT do wideo” bierze film wprost — nie trzeba wcześniej wyciągać dźwięku. MediaChef sam dekoduje ścieżkę do mono 16 kHz, którego wymaga Whisper, w katalogu tymczasowym, którego nigdy nie zobaczysz.",
     },
     {
-      h: "Kliknij „Dodaj do kolejki”",
+      h: "Kliknij „Zrób napisy SRT do wideo”",
       p: "Po zakończeniu otwórz clip.subs.srt z kolejki. W kolejce widać ścieżkę pliku.",
     },
   ],
   shotAlt:
-    "MediaChef gotowy do konwersji: blat czeka na plik wideo, po prawej kolejka zadań.",
-  shotCaption: "Blat, na który trafia film. Przepisy pojawiają się, gdy MediaChef przeczyta plik.",
+    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
+  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {

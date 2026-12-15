@@ -213,6 +213,13 @@ pub fn decode(trigger: Trigger, key: Key, trigger_down: bool) -> Decoded {
     }
 }
 
+/// Virtual key 53 is Escape on macOS. While the panel is hidden it
+/// remains an ordinary key and we do not send any event to the worker.
+#[cfg(any(test, target_os = "macos"))]
+fn overlay_escape(keycode: i64, active: bool) -> bool {
+    active && keycode == 53
+}
+
 /// Что значит записанный хоткей на этой системе.
 ///
 /// Настройки переносят только `sanitize_dictation`, но файл могли принести
@@ -332,6 +339,18 @@ mod tap {
                 keycode: CGEventGetIntegerValueField(event, FIELD_KEYCODE),
                 flags: CGEventGetFlags(event),
             },
+            KEY_DOWN
+                if crate::dictation::overlay_active()
+                    && super::overlay_escape(
+                        CGEventGetIntegerValueField(event, FIELD_KEYCODE),
+                        true,
+                    ) =>
+            {
+                if let Some(tx) = SENDER.get() {
+                    let _ = tx.send((Event::Escape, false));
+                }
+                return event;
+            }
             KEY_DOWN => Key::KeyDown,
             _ => return event,
         };
@@ -676,6 +695,13 @@ mod tests {
     /// Флаги правого ⌥ в нажатом состоянии: общий бит alt плюс бит устройства.
     const RALT_DOWN: u64 = 0x0008_0000 | 0x40;
     const RCMD_DOWN: u64 = 0x0010_0000 | 0x10;
+
+    #[test]
+    fn escape_only_cancels_the_visible_overlay() {
+        assert!(!overlay_escape(53, false));
+        assert!(overlay_escape(53, true));
+        assert!(!overlay_escape(36, true));
+    }
 
     #[test]
     fn press_and_release_of_right_option() {

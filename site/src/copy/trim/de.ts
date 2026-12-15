@@ -16,7 +16,7 @@ export default {
     { k: "Was Sie brauchen", v: `MediaChef ${FACTS.version} — ein Download, FFmpeg ist schon drin` },
     { k: "Läuft offline", v: "Ja, vollständig — das Netz wird nie angefasst" },
     { k: "Qualitätskosten", v: "Keine. Es wird nichts neu kodiert, der Strom wird kopiert" },
-    { k: "Zeitformat", v: "HH:MM:SS. Ende leer lassen heißt: bis zum Dateiende" },
+    { k: "Zeitformat", v: "HH:MM:SS" },
     { k: "Tempo", v: "0,03–0,04 s für die kurzen 1080p-Beispiele unten" },
     { k: "Was herauskommt", v: "clip.trim.mp4 neben dem Original, das erhalten bleibt" },
   ],
@@ -44,16 +44,16 @@ export default {
     },
     {
       h: "„Video ohne Neukodierung zuschneiden“ auswählen und Zeiten eingeben",
-      p: "Das Feld für das Ende steht unter „Erweitert“. Für 1:00 bis 1:10 tragen Sie 00:01:00 und 00:01:10 ein. Lassen Sie das Ende leer, wenn ab dem gewählten Start alles erhalten bleiben soll.",
+      p: "Beide Zeiten stehen unter der Zeitleiste. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Klicken Sie auf „Zur Warteschlange“",
+      h: "Klicken Sie auf „Video ohne Neukodierung zuschneiden“",
       p: "Öffnen Sie nach Abschluss des Auftrags clip.trim.mp4. Die Warteschlange zeigt den Speicherort. Standardmäßig liegt die Ausgabe neben dem Original. Prüfen Sie bei einem wichtigen Startpunkt die ersten Sekunden.",
     },
   ],
   shotAlt:
-    "MediaChef bereit zum Konvertieren: die Arbeitsfläche wartet auf eine Videodatei, rechts die Warteschlange.",
-  shotCaption: "Die Arbeitsfläche, auf der das Video landet. Die Rezepte erscheinen, sobald MediaChef die Datei gelesen hat.",
+    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
+  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {
@@ -108,9 +108,9 @@ export default {
       head: ["Was Sie wollen", "Anfang", "Ende"],
       rows: [
         ["Die ersten dreißig Sekunden", "00:00:00", "00:00:30"],
-        ["Ab 1:30 bis zum Dateiende", "00:01:30", "leer lassen"],
+        ["Ab 1:30 bis zum Dateiende", "00:01:30", "Dateiende"],
         ["Eine Minute mitten aus einer langen Aufnahme", "01:12:00", "01:13:00"],
-        ["Der Schluss, ab 2:05", "00:02:05", "leer lassen"],
+        ["Der Schluss, ab 2:05", "00:02:05", "Dateiende"],
       ],
       note:
         "Das Ende ist eine Position auf der Zeitachse, keine Dauer: für zehn Sekunden ab der ersten Minute schreiben Sie 00:01:00 und 00:01:10, nicht 00:00:10.",
@@ -182,8 +182,8 @@ export default {
       a: "Als HH:MM:SS — Stunden, Minuten, Sekunden. 00:01:30 sind eineinhalb Minuten. Das Ende ist eine Position, keine Dauer: für zehn Sekunden ab der ersten Minute schreiben Sie 00:01:00 und 00:01:10.",
     },
     {
-      q: "Was passiert, wenn ich das Ende leer lasse?",
-      a: "Bei leerem Ende bleibt alles ab dem eingetragenen Start erhalten. Um das Ende einer Aufnahme wegzuschneiden, geben Sie den gewünschten Endzeitpunkt ein.",
+      q: "Wie behalte ich den Rest des Videos?",
+      a: "Lege den Start fest und behalte die ursprüngliche Endzeit bei.",
     },
     {
       q: "Kann ich ein Stück aus der Mitte entfernen und den Rest behalten?",

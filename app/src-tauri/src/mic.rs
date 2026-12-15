@@ -613,3 +613,48 @@ mod tests {
         assert!(out.path.exists());
     }
 }
+
+/// Explicit hardware diagnostic. No sample buffer, temporary recording,
+/// recognition or clipboard delivery. Only the peak and sample count survive.
+pub fn check_level() -> Result<(u32, f32), String> {
+    let device = cpal::default_host()
+        .default_input_device()
+        .ok_or("Нет микрофона")?;
+    let config = device.default_input_config().map_err(|e| e.to_string())?;
+    let peak = Arc::new(Level::new());
+    let count = Arc::new(AtomicU32::new(0));
+    let limit = config.sample_rate() * config.channels() as u32 * 2;
+    macro_rules! meter {
+        ($sample:ty) => {{
+            let maximum = peak.clone();
+            let n = count.clone();
+            device.build_input_stream(
+                config.clone().into(),
+                move |frames: &[$sample], _: &cpal::InputCallbackInfo| {
+                    let remaining = limit.saturating_sub(n.load(Ordering::Relaxed)) as usize;
+                    let data = &frames[..remaining.min(frames.len())];
+                    let level = data
+                        .iter()
+                        .map(|&x| f32::from_sample(x).abs())
+                        .fold(0.0_f32, f32::max);
+                    maximum.set(maximum.get().max(level));
+                    n.fetch_add(data.len() as u32, Ordering::Relaxed);
+                },
+                |_| {},
+                None,
+            )
+        }};
+    }
+    let stream = match config.sample_format() {
+        SampleFormat::I8 => meter!(i8),
+        SampleFormat::I16 => meter!(i16),
+        SampleFormat::I32 => meter!(i32),
+        SampleFormat::F32 => meter!(f32),
+        _ => return Err("Нет поддержки формата".into()),
+    }
+    .map_err(|e| e.to_string())?;
+    stream.play().map_err(|e| e.to_string())?;
+    std::thread::sleep(Duration::from_millis(1950));
+    drop(stream);
+    Ok((count.load(Ordering::Relaxed), peak.get()))
+}

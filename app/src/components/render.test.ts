@@ -154,6 +154,7 @@ const idleUpdater: Updater = {
 const dictation = {
   enabled: true,
   hotkey: "RightOption",
+  activation: "toggle" as const,
   model: "small",
   preview_model: "tiny",
   input_device: "",
@@ -266,7 +267,7 @@ describe("DictationPanel", () => {
     return markup.match(new RegExp(`<input[^>]*name="${name}"[^>]*value="${v}"[^>]*>`))?.[0] ?? "";
   };
   const status = (over: Partial<DictationStatus> = {}): DictationStatus => ({
-    accessibility: true, microphone: "authorized", log_path: "", wayland: false, ...over,
+    accessibility: true, microphone: "authorized", log_path: "", wayland: false, active_key:null, registration_error:null, ...over,
   });
 
   /* Каждый контрол показывает то, что записано: включённость, триггер, обе

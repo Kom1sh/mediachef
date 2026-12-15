@@ -47,13 +47,13 @@ export default {
       p: "Aby zmniejszyć plik, wybierz „Skompresuj wideo (ustawienie jakości)” i zacznij od 28. Przy limicie w MB wybierz „Skompresuj wideo do rozmiaru” i wpisz maksimum. Program obliczy bitrate z długości nagrania i może obniżyć rozdzielczość.",
     },
     {
-      h: "Kliknij „Dodaj do kolejki”",
+      h: "Kliknij „Skompresuj wideo do rozmiaru”",
       p: "Po zakończeniu sprawdź rozmiar pliku. Kolejka pokazuje ścieżkę wyniku. Domyślnie plik trafia obok oryginału. Tryb jakości zapisuje clip.compressed.mp4. Tryb rozmiaru zapisuje clip.small.mp4.",
     },
   ],
   shotAlt:
-    "MediaChef gotowy do konwersji: pole czeka na plik wideo, po prawej kolejka zadań.",
-  shotCaption: "Pole, na które trafia wideo. Przepisy pojawiają się, gdy MediaChef przeczyta plik.",
+    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
+  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {

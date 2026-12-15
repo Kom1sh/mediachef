@@ -13,7 +13,7 @@ export default {
   crumb: "Video in GIF",
 
   answer:
-    "Trascina un MP4 o un altro video compatibile in MediaChef e scegli «Video in GIF». Parti da 15 fps e 480 px di larghezza, poi fai clic su «Aggiungi alla coda». La coda mostra dove è stato salvato clip.video-to-gif.gif. Le GIF non hanno audio. Se il file è troppo grande, accorcia il video o riduci la larghezza.",
+    "Trascina un MP4 o un altro video compatibile in MediaChef e scegli «Video in GIF». Parti da 15 fps e 480 px di larghezza, poi fai clic su «Video in GIF». La coda mostra dove è stato salvato clip.video-to-gif.gif. Le GIF non hanno audio. Se il file è troppo grande, accorcia il video o riduci la larghezza.",
 
   facts: [
     { k: "Cosa serve", v: `MediaChef ${FACTS.version} — un download, FFmpeg è già dentro` },
@@ -50,13 +50,13 @@ export default {
       p: "Due impostazioni: fotogrammi al secondo e larghezza in pixel. L'altezza si calcola dalla larghezza e le proporzioni restano — un clip 16:9 a 480 di larghezza esce 480×270.",
     },
     {
-      h: "Fai clic su «Aggiungi alla coda»",
+      h: "Fai clic su «Video in GIF»",
       p: "Al termine apri clip.video-to-gif.gif dalla coda. Lì trovi il percorso del file.",
     },
   ],
   shotAlt:
-    "MediaChef pronto a convertire: il piano attende un file video, a destra c'è la coda dei lavori.",
-  shotCaption: "Il piano su cui arriva il video. Le ricette compaiono quando MediaChef ha letto il file.",
+    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {

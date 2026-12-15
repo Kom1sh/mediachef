@@ -40,7 +40,7 @@ export default {
     },
     {
       h: "Premere la scorciatoia dove vuoi",
-      p: "Funziona con MediaChef in secondo piano o con la finestra chiusa. Due modi: tenere premuto il tasto mentre parli, oppure premerlo una volta per iniziare e una per fermare — a seconda della lunghezza del pensiero.",
+      p: "Premi il tasto per iniziare e di nuovo per finire. Per tenerlo premuto mentre parli, scegli questa modalità nelle impostazioni di dettatura.",
     },
     {
       h: "Parlare",
@@ -171,7 +171,7 @@ export default {
     },
     {
       q: "Quale combinazione usa?",
-      a: "Per impostazione predefinita usa ⌥ destro su macOS, Ctrl destro su Windows e Ctrl+Alt+D su Linux (X11). Tieni premuto mentre parli oppure premi una volta per iniziare e un’altra per fermarti.",
+      a: "Per impostazione predefinita usa ⌥ destro su macOS, Ctrl destro su Windows e Ctrl+Alt+D su Linux (X11). Premi il tasto per iniziare e di nuovo per finire. Per tenerlo premuto mentre parli, scegli questa modalità nelle impostazioni di dettatura.",
     },
     {
       q: "Funziona su Windows e Linux?",

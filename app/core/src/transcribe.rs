@@ -145,6 +145,11 @@ fn whisper_argv(job: &WhisperJob, wav: &Path, out_prefix: &Path) -> Vec<String> 
     ];
     if job.translate {
         argv.push("--translate".into());
+        // Translations often arrive as one long cue. Let Whisper split on word
+        // timestamps, without modifying ordinary transcripts or TXT output.
+        if job.format == WhisperFormat::Srt {
+            argv.extend(["--max-len".into(), "52".into(), "--split-on-word".into()]);
+        }
     }
     if !job.prompt.is_empty() {
         argv.push("--prompt".into());

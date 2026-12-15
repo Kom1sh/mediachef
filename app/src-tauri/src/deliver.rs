@@ -114,23 +114,6 @@ pub fn open_microphone_settings() {
 #[cfg(not(target_os = "macos"))]
 pub fn open_microphone_settings() {}
 
-/// Снимает свою запись в TCC для службы (`"Microphone"`, `"Accessibility"`).
-///
-/// Зачем приложению трогать собственные разрешения: сборка подписана ad-hoc,
-/// и после обновления macOS считает её новым приложением, а запись в
-/// системных настройках остаётся от прежней копии — переключатель горит, а
-/// разрешения нет. Переспрашивать система не станет и переключение
-/// туда-сюда не помогает (проверено на живой машине). `tccutil reset` для
-/// пользовательских служб не требует прав администратора и снимает ровно
-/// нашу запись; следующее обращение к службе вызывает системный запрос.
-pub fn reset_tcc(service: &str) -> bool {
-    std::process::Command::new("tccutil")
-        .args(["reset", service, "com.mediachef.dev"])
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
-}
-
 /// Просит систему показать запрос на «Универсальный доступ».
 ///
 /// `AXIsProcessTrustedWithOptions` с `kAXTrustedCheckOptionPrompt` — единственный
@@ -339,7 +322,7 @@ pub fn ask_about_permission(app: &AppHandle, reason: PermissionReason) -> Permis
              1. Найдите там MediaChef и включите переключатель.\n\
              2. Перезапустите MediaChef — без перезапуска разрешение не подействует.\n\n\
              После обновления приложения это повторяется: macOS считает обновлённый MediaChef \
-             новым приложением. Старую запись он снимает сам и просит разрешение заново.\n\n\
+             новым приложением. Проверьте доступ именно для MediaChef 1.0.\n\n\
              Не нужна печать прямо в поле? Нажмите «Класть в буфер»: текст будет копироваться, \
              и вы вставите его сами через Cmd+V.",
             // Две кнопки, а не три. С тремя непонятно, какая из них какая:
@@ -354,7 +337,7 @@ pub fn ask_about_permission(app: &AppHandle, reason: PermissionReason) -> Permis
              1. Найдите там MediaChef и включите переключатель.\n\
              2. Перезапустите MediaChef — без перезапуска разрешение не подействует.\n\n\
              После обновления приложения это повторяется: macOS считает обновлённый MediaChef \
-             новым приложением. Старую запись он снимает сам и просит разрешение заново.",
+             новым приложением. Проверьте доступ именно для MediaChef 1.0.",
             // Одна кнопка: без разрешения не заработает ни триггер, ни печать,
             // и предлагать здесь буфер обмена было бы обманом.
             MessageDialogButtons::OkCustom(BTN_OK.into()),
@@ -425,4 +408,45 @@ mod tests {
         let p = preview("щщщщщ", 3);
         assert_eq!(p, "щщщ…");
     }
+}
+
+/// Called from background threads only. Resolve the permission prompt before
+/// opening an input stream, so time spent answering is not a silent recording.
+#[cfg(target_os = "macos")]
+pub fn ensure_microphone_access() -> Result<(), String> {
+    use block2::RcBlock;
+    use objc2::runtime::{AnyClass, AnyObject, Bool};
+    use std::{sync::mpsc::channel, time::Duration};
+    #[link(name = "AVFoundation", kind = "framework")]
+    extern "C" {
+        static AVMediaTypeAudio: *const AnyObject;
+    }
+    match microphone_status() {
+        "authorized" => return Ok(()),
+        "undetermined" => {}
+        _ => {
+            return Err(
+                "Нет доступа к микрофону. Разрешите его для MediaChef 1.0 в настройках macOS."
+                    .into(),
+            )
+        }
+    }
+    let class = AnyClass::get(c"AVCaptureDevice").ok_or("AVFoundation недоступен")?;
+    let (tx, rx) = channel();
+    let done = RcBlock::new(move |allowed: Bool| {
+        let _ = tx.send(allowed.as_bool());
+    });
+    // SAFETY: class method takes an AVMediaType and a copied (BOOL)->void block.
+    unsafe {
+        let _: () = objc2::msg_send![class,requestAccessForMediaType: AVMediaTypeAudio, completionHandler: &*done];
+    }
+    match rx.recv_timeout(Duration::from_secs(90)) {
+        Ok(true) => Ok(()),
+        Ok(false) => Err("Разрешите доступ к микрофону в настройках macOS.".into()),
+        Err(_) => Err("Не получен ответ на запрос микрофона.".into()),
+    }
+}
+#[cfg(not(target_os = "macos"))]
+pub fn ensure_microphone_access() -> Result<(), String> {
+    Ok(())
 }

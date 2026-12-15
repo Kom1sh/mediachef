@@ -46,6 +46,7 @@ export interface Dictation {
   enabled: boolean;
   /** «RightOption»/«RightCommand» — одиночный модификатор, иначе комбинация плагина. */
   hotkey: string;
+  activation: "toggle" | "hold" | "auto";
   model: string;
   /** Модель живого показа в плашке; на итог не влияет. */
   preview_model: string;
@@ -63,6 +64,8 @@ export const DICTIONARY_MAX_CHARS = 400;
 
 /** Ответ `dictation_status`: что вкладке диктовки нужно знать помимо настроек. */
 export interface DictationStatus {
+  active_key: string | null;
+  registration_error: string | null;
   accessibility: boolean;
   /** «authorized» | «denied» | «restricted» | «undetermined» | «unknown». */
   microphone: string;

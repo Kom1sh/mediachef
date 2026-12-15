@@ -15,13 +15,13 @@ export default {
   crumb: "Trim video",
 
   answer:
-    "Drop an MP4 into MediaChef, choose “Trim video without re-encoding”, and enter Start and End as HH:MM:SS. End is under “Advanced”. For a clip from 1:00 to 1:10, enter 00:01:00 and 00:01:10. Click “Add to queue”. MediaChef writes a new MP4 and copies the selected video and audio without re-encoding. If the start falls between keyframes, the clip can begin earlier than requested.",
+    "Drop an MP4 into MediaChef, choose “Trim video without re-encoding”, and enter Start and End as HH:MM:SS. Set both times below the timeline. For a clip from 1:00 to 1:10, enter 00:01:00 and 00:01:10. Click “Trim video without re-encoding”. MediaChef writes a new MP4 and copies the selected video and audio without re-encoding. If the start falls between keyframes, the clip can begin earlier than requested.",
 
   facts: [
     { k: "What you need", v: `MediaChef ${FACTS.version} — one download, FFmpeg is already inside` },
     { k: "Works offline", v: "Yes, completely — the network is never touched" },
     { k: "Quality cost", v: "None. Nothing is re-encoded; the stream is copied" },
-    { k: "Time format", v: "HH:MM:SS. Leave the end empty to cut to the end of the file" },
+    { k: "Time format", v: "HH:MM:SS" },
     { k: "Speed", v: "0.03–0.04 s for the short 1080p examples below" },
     { k: "Output", v: "clip.trim.mp4, beside the source by default" },
   ],
@@ -49,16 +49,16 @@ export default {
     },
     {
       h: "Choose “Trim video without re-encoding” and enter the times",
-      p: "End is under “Advanced”. For a clip from 1:00 to 1:10, enter 00:01:00 and 00:01:10. Leave End blank to keep everything from Start to the end of the file.",
+      p: "Set both times below the timeline. 00:01:00 → 00:01:10.",
     },
     {
-      h: "Click “Add to queue”",
+      h: "Click “Trim video without re-encoding”",
       p: "Open clip.trim.mp4 when the job finishes. The queue shows the output path. By default the file is saved beside the source. Check the first few seconds if you need the clip to start at a particular moment.",
     },
   ],
   shotAlt:
-    "MediaChef ready to convert: the board waits for a video file, the job queue is on the right.",
-  shotCaption: "The board a video goes onto. Recipes appear once MediaChef has read the file.",
+    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
+  shotCaption: "Drop a file into the window. Auto mode shows the actions available for that file.",
 
   tables: [
     {
@@ -113,9 +113,9 @@ export default {
       head: ["You want", "Start", "End"],
       rows: [
         ["The first thirty seconds", "00:00:00", "00:00:30"],
-        ["From 1:30 to the end of the file", "00:01:30", "leave empty"],
+        ["From 1:30 to the end of the file", "00:01:30", "end of file"],
         ["A minute in the middle of a long recording", "01:12:00", "01:13:00"],
-        ["The last part, from 2:05 onward", "00:02:05", "leave empty"],
+        ["The last part, from 2:05 onward", "00:02:05", "end of file"],
       ],
       note:
         "The end is a position on the timeline, not a duration: to get ten seconds starting at one minute, write 00:01:00 and 00:01:10, not 00:00:10.",
@@ -187,8 +187,8 @@ export default {
       a: "As HH:MM:SS — hours, minutes, seconds. 00:01:30 is one minute thirty. The end is a position, not a duration: for ten seconds starting at one minute, write 00:01:00 and 00:01:10.",
     },
     {
-      q: "What if I leave the end empty?",
-      a: "Leave End blank to keep the rest of the file after Start. To remove a trailing section, enter an end time where you want the clip to stop.",
+      q: "How do I keep the rest of the video?",
+      a: "Set the start and keep the original end time.",
     },
     {
       q: "Can I cut a piece out of the middle and keep the rest?",

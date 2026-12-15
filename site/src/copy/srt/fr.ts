@@ -10,7 +10,7 @@ export default {
   crumb: "Vidéo en SRT",
 
   answer:
-    "Téléchargez une fois un modèle Whisper dans « Modèles », puis déposez la vidéo dans MediaChef. Choisissez « Créer des sous-titres SRT pour une vidéo » et cliquez sur « Ajouter à la file » pour obtenir clip.subs.srt. Vérifiez les noms et les temps dans un éditeur. Pour incruster le texte dans l’image, choisissez « Incruster des sous-titres dans une vidéo ». Cette recette génère de nouveaux sous-titres à partir de l’audio. Elle ne reprend pas un .srt modifié.",
+    "Téléchargez une fois un modèle Whisper dans « Modèles », puis déposez la vidéo dans MediaChef. Choisissez « Créer des sous-titres SRT pour une vidéo » et cliquez sur « Créer des sous-titres SRT pour une vidéo » pour obtenir clip.subs.srt. Vérifiez les noms et les temps dans un éditeur. Pour incruster le texte dans l’image, choisissez « Incruster des sous-titres dans une vidéo ». Cette recette génère de nouveaux sous-titres à partir de l’audio. Elle ne reprend pas un .srt modifié.",
 
   facts: [
     { k: "Ce qu'il faut", v: `MediaChef ${FACTS.version} plus un téléchargement unique du modèle` },
@@ -47,13 +47,13 @@ export default {
       p: "« Créer des sous-titres SRT pour une vidéo » prend la vidéo directement : pas besoin d'en extraire le son au préalable. MediaChef décode la piste dans le mono 16 kHz qu'exige Whisper, dans un dossier temporaire que vous ne verrez jamais.",
     },
     {
-      h: "Cliquez sur « Ajouter à la file »",
+      h: "Cliquez sur « Créer des sous-titres SRT pour une vidéo »",
       p: "Une fois le traitement terminé, ouvrez clip.subs.srt dans la file. Elle indique le chemin du fichier.",
     },
   ],
   shotAlt:
-    "MediaChef prêt à convertir : le plan de travail attend un fichier vidéo, la file des tâches est à droite.",
-  shotCaption: "Le plan de travail où la vidéo arrive. Les recettes apparaissent quand MediaChef a lu le fichier.",
+    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
+  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {

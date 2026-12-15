@@ -1,0 +1,138 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --green: #36ce85;
+  --ink: #f4f4f4;
+  --dim: #bdbdbd;
+  --line: #353535;
+  --pad: 24px;
+  --face: #1b1b1b;
+  --field: #292929;
+  --h: 38px;
+  --rad: 7px;
+  --mono: "JetBrains Mono", monospace;
+  --inset: 12px;
+  --step: 12px;
+}
+@media (max-height: 830px), (max-width: 1050px) {
+  :root {
+    --pad: 16px;
+    --h: 34px;
+    --step: 10px;
+  }
+}
+@media (max-width: 950px), (max-height: 690px) {
+  :root {
+    --pad: 12px;
+    --h: 30px;
+    --inset: 10px;
+    --step: 8px;
+  }
+}
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 65%);
+  align-items: center;
+  gap: 8px;
+  line-height: 1.28;
+}
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--ink);
+}
+.control select,
+#options .control select,
+.control input,
+.control button {
+  min-width: 0;
+  width: 100%;
+  height: var(--h);
+  color: var(--ink);
+  padding: 0 var(--inset);
+  appearance: none;
+  font-weight: 600;
+  line-height: normal;
+  text-overflow: ellipsis;
+}
+.control select,
+#options .control select {
+  padding-right: calc(24px + var(--inset));
+}
+.control > svg:last-child {
+  position: absolute;
+  right: calc(var(--inset) + 1px);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: light-dark(#1e2520,#d4d4d4);
+  width: 16px;
+  height: 16px;
+}
+.control select:disabled {
+  color: light-dark(#5d6862,#999);
+  background: light-dark(#e8eeea,#252525);
+}
+.control select:disabled + svg {
+  color: light-dark(#5d6862,#858585);
+}
+.control select:hover:not(:disabled),
+.control input:hover:not(:disabled),
+#folder:hover {
+  border-color: light-dark(#5d6862,#707070);
+  background-color: light-dark(#e8eeea,#313131);
+}
+.control:focus-within > svg:last-child {
+  color: var(--green);
+}
+.control select:focus-visible,
+#folder:focus-visible {
+  outline-offset: 1px;
+}
+#folder {
+  padding-inline: var(--inset);
+  gap: 8px;
+  font-weight: 600;
+}
+#folder svg:last-child {
+  color: light-dark(#1e2520,#d4d4d4);
+  width: 16px;
+  height: 16px;
+}
+.control input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.control input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.control input:invalid,
+textarea:invalid {
+  border-color: light-dark(#9d2519,#fa957e);
+}
+.unit {
+  position: absolute;
+  right: var(--inset);
+  color: var(--dim);
+  pointer-events: none;
+}
+.control input:has(+ .unit) {
+  padding-right: 46px;
+}
+.fieldhint {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 950px), (max-height: 690px) {
+  .choice {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 69%);
+  }
+  .fieldhint {
+    font-size: 12px;
+  }
+}

@@ -31,9 +31,9 @@ export const ui = {
     { n: "3", h: "Ritira il risultato", p: "Il file compare accanto all'originale — o nella cartella che scegli tu. La coda mostra avanzamento, tempo rimanente e dove è finito il risultato." },
   ],
   shotAlt:
-    "Schermata principale di MediaChef: menu laterale con Conversione, Modelli e Impostazioni, un'area per trascinare i file e la coda delle attività a destra.",
+    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
   shotCaption:
-    "La finestra vera, nello stesso tema in cui stai leggendo. L'area dei file al centro, la coda a destra, i motori già dentro.",
+    "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
   outTitle: "Cosa fa appena installata",
   outLead:
     `L'app include ${FACTS.recipeCount} ricette. Ognuna è un vero lavoro di FFmpeg o Whisper con i parametri già impostati, e ognuna scrive il risultato accanto al tuo file come {nome}.{cosa}.{estensione}.`,
@@ -100,7 +100,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "conversione · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "riconoscimento vocale · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~68 MB · installer ~83 MB · AppImage ~183 MB · deb ~120 MB" },
+    { k: "macOS · Windows · Linux", v: "dmg ~88 MB · installer ~104 MB · AppImage ~204 MB · deb ~141 MB" },
   ],
   ossNotice: "Versioni e licenze esatte di tutto ciò che è incluso — NOTICE.md",
   faqTitle: "Domande frequenti",
@@ -206,7 +206,7 @@ export const landings = {
     h1: "Convertire MP4 in MP3 — gratis, offline, sul tuo computer",
     crumb: "MP4 in MP3",
     lead:
-      "Trascina un MP4 con audio in MediaChef. Scegli «Estrai audio in MP3», parti da 192 kbps e fai clic su «Aggiungi alla coda». Al termine apri clip.audio.mp3 dalla coda. Il video originale viene conservato e l’audio è elaborato sul tuo computer.",
+      "Trascina un MP4 con audio in MediaChef. Scegli «Estrai audio in MP3», parti da 192 kbps e fai clic su «Estrai audio in MP3». Al termine apri clip.audio.mp3 dalla coda. Il video originale viene conservato e l’audio è elaborato sul tuo computer.",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["Come convertire MP4 in MP3", "Quale bitrate scegliere", "Perché convertire sul tuo computer", "Domande"],
     stepsTitle: "Come convertire MP4 in MP3",
@@ -214,11 +214,11 @@ export const landings = {
       { h: "Scarica MediaChef", p: "Un file per macOS, Windows o Linux. FFmpeg è già dentro — niente da installare a parte, niente da aggiungere al PATH." },
       { h: "Trascina l'MP4 nell'area", p: "MediaChef legge il file con ffprobe e tiene solo le ricette adatte. Un video con traccia audio riceve subito la scheda MP3." },
       { h: "Scegli «Estrai audio in MP3»", p: "Parti da 192 kbps. Prova 128 se conta la dimensione o 320 per ridurre la compressione. Conserva l’originale per il montaggio o l’archivio." },
-      { h: "Fai clic su «Aggiungi alla coda»", p: "Al termine apri clip.audio.mp3 dalla coda. Lì trovi il percorso del file." },
+      { h: "Fai clic su «Estrai audio in MP3»", p: "Al termine apri clip.audio.mp3 dalla coda. Lì trovi il percorso del file." },
     ],
     shotAlt:
-      "MediaChef pronto a convertire MP4 in MP3: l'area attende un file video, con la coda delle attività a destra.",
-    shotCaption: "L'area dove finisce l'MP4. Le ricette compaiono appena MediaChef ha letto il file.",
+      "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+    shotCaption: "Trascina un MP4 nella finestra e scegli MP3 nella barra laterale.",
     tableTitle: "Quale bitrate scegliere",
     tableLead:
       "La ricetta offre tre bitrate. Le dimensioni qui sotto valgono per un'ora di audio — è aritmetica del bitrate, quindi una registrazione di due ore pesa semplicemente il doppio.",
@@ -262,7 +262,7 @@ export const landings = {
     h1: "Trascrivere audio in testo — offline, sul tuo computer",
     crumb: "Audio in testo",
     lead:
-      "Scarica una volta un modello Whisper in «Modelli». Trascina un audio o un video in MediaChef, scegli «Trascrivi audio in testo» e fai clic su «Aggiungi alla coda» per ottenere un TXT. Per i riferimenti temporali, scegli SRT, WebVTT o JSON. La registrazione è elaborata sul tuo computer.",
+      "Scarica una volta un modello Whisper in «Modelli». Trascina un audio o un video in MediaChef, scegli «Trascrivi audio in testo» e fai clic su «Trascrivi audio in testo» per ottenere un TXT. Per i riferimenti temporali, scegli SRT, WebVTT o JSON. La registrazione è elaborata sul tuo computer.",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["Come trascrivere una registrazione", "Quale modello Whisper scegliere", "Perché trascrivere sul tuo computer", "Domande"],
     outLabel: "Esempio di trascrizione TXT",
@@ -274,11 +274,11 @@ export const landings = {
       { h: "Scegli un modello Whisper", p: "Apri Modelli e scaricane uno — small (488 MB) è l'equilibrio predefinito. Si scarica una volta; dopo la trascrizione funziona con la rete spenta." },
       { h: "Trascina la registrazione o il video", p: "Vanno bene sia audio sia video: MediaChef estrae il suono dal video da solo, quindi la registrazione di una riunione e un MP4 seguono la stessa strada." },
       { h: "Scegli l'uscita che ti serve", p: "«Trascrivi audio in testo» per il TXT, «Trascrivi audio in sottotitoli SRT» o «Trascrivi audio in WebVTT» per sottotitoli con i tempi, «Trascrivi audio in JSON con i tempi» per gli strumenti." },
-      { h: "Fai clic su «Aggiungi alla coda»", p: "La coda indica dove sono stati salvati i file. Per il testo semplice apri talk.transcript.txt. Per i sottotitoli apri il .srt o il .vtt del lavoro." },
+      { h: "Fai clic su «Trascrivi audio in testo»", p: "La coda indica dove sono stati salvati i file. Per il testo semplice apri talk.transcript.txt. Per i sottotitoli apri il .srt o il .vtt del lavoro." },
     ],
     shotAlt:
-      "MediaChef prima della trascrizione: l'area per trascinare una registrazione, con Modelli nel menu laterale da cui si scaricano i modelli Whisper.",
-    shotCaption: "I modelli stanno nel menu laterale — scarichi una volta e poi trascrivi offline.",
+      "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+    shotCaption: "Apri i modelli Whisper accanto alla coda. Scarica un modello una volta per trascrivere offline.",
     tableTitle: "Quale modello Whisper scegliere",
     tableLead:
       "Inizia con small. Se il testo è difficile da leggere, confronta i modelli sullo stesso breve estratto. La scelta dipende dall’audio e dalla lingua.",

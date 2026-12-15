@@ -5,6 +5,7 @@ pub mod modkey;
 pub mod overlay;
 pub mod queue;
 pub mod settings;
+mod studio;
 
 use mediachef_core::burn::{self, BurnJob};
 use mediachef_core::process::CancelToken;
@@ -288,6 +289,9 @@ fn models_delete(app: AppHandle, id: String) -> Result<(), String> {
 /// every other disk-touching command here.
 #[tauri::command(async)]
 fn settings_get(app: AppHandle, state: State<AppState>) -> AppSettings {
+    if std::env::var("MEDIACHEF_SELFTEST").as_deref() == Ok("studio") {
+        return state.settings.lock().unwrap().clone();
+    }
     let s = settings::load(&settings_dir(&app));
     *state.settings.lock().unwrap() = s.clone();
     s
@@ -336,7 +340,18 @@ fn settings_set(
     state: State<AppState>,
     s: AppSettings,
 ) -> Result<AppSettings, String> {
+    if std::env::var("MEDIACHEF_SELFTEST").as_deref() == Ok("studio") {
+        let saved = settings::sanitize(s);
+        *state.settings.lock().map_err(human)? = saved.clone();
+        return Ok(saved);
+    }
+    let previous = state.settings.lock().map_err(human)?.dictation.clone();
     let saved = store_settings(&settings_dir(&app), &state.settings, s)?;
+    // Re-registering the trigger resets its state. Keep an ongoing recording
+    // intact when changing the activation mode or other unrelated preferences.
+    if previous.hotkey == saved.dictation.hotkey && previous.enabled == saved.dictation.enabled {
+        return Ok(saved);
+    }
     // Диктовка живёт по этим же настройкам, и триггер обязан переприменяться
     // сразу: экран обещает «без перезапуска», а до этой строки `apply` звался
     // только при старте — переключатель менял файл и ничего больше. Отказ
@@ -359,11 +374,20 @@ fn dictation_status() -> dictation::Status {
 /// вкладке диктовки для тех, кто закрыл окно с инструкцией.
 #[tauri::command]
 fn dictation_open_accessibility() {
+    if !deliver::can_paste() {
+        deliver::request_accessibility_prompt();
+    }
     deliver::open_accessibility_settings();
 }
 
 /// Открывает раздел «Микрофон» системных настроек — кнопка на вкладке
 /// диктовки рядом с состоянием разрешения.
+#[tauri::command(async)]
+fn dictation_retry(app: AppHandle, state: State<AppState>) -> dictation::Status {
+    let _ = dictation::apply(&app, state.settings.clone(), models_dir(&app));
+    dictation::status()
+}
+
 #[tauri::command]
 fn dictation_open_microphone() {
     deliver::open_microphone_settings();
@@ -647,6 +671,7 @@ fn preview(
     recipe_id: String,
     input: String,
     params: HashMap<String, String>,
+    clip: Option<studio::Clip>,
 ) -> Result<Vec<String>, String> {
     let r = find_recipe(&state.recipes, &recipe_id)?;
     let mut resolved = template::resolve_params(r, &params).map_err(|e| e.to_string())?;
@@ -654,7 +679,8 @@ fn preview(
     // that already fits is better told here than after Add.
     if r.fit_size.is_some() {
         let fp = locate::ffprobe().ok_or_else(|| human("ffprobe not found"))?;
-        let info = probe::probe(&fp, std::path::Path::new(&input)).map_err(human)?;
+        let mut info = probe::probe(&fp, std::path::Path::new(&input)).map_err(human)?;
+        studio::clip_params(&mut info, clip)?;
         derive_fit(r, &mut resolved, &info)?;
     }
     // The same planning rule as `enqueue`, minus the reservation — a preview must
@@ -677,6 +703,7 @@ fn preview(
         return Ok(whisper_preview(&job));
     }
     template::build_argv(r, &input, &output.display().to_string(), &resolved)
+        .map(|args| studio::with_range(args, clip, &r.id))
         .map_err(|e| e.to_string())
 }
 
@@ -693,12 +720,15 @@ fn enqueue(
     recipe_id: String,
     input: String,
     params: HashMap<String, String>,
+    clip: Option<studio::Clip>,
 ) -> Result<u64, String> {
     let r = find_recipe(&state.recipes, &recipe_id)?;
     // Humanized for the same reason as in `probe_file`: this string goes straight
     // to the Add button's error toast, with no queue job to launder it.
     let fp = locate::ffprobe().ok_or_else(|| human("ffprobe not found"))?;
-    let info = probe::probe(&fp, std::path::Path::new(&input)).map_err(human)?;
+    let mut info = probe::probe(&fp, std::path::Path::new(&input)).map_err(human)?;
+    let source_size = info.size_bytes;
+    studio::clip_params(&mut info, clip)?;
     // Ruling 20 / spec §8: validate before launching, not after ffmpeg fails.
     if !queue::input_accepted(&r.input.types, info.media_type) {
         return Err(format!(
@@ -725,7 +755,7 @@ fn enqueue(
         // `size_bytes` is `None` only when ffprobe could not stat the file, which
         // for a file it just probed successfully means something is odd about it;
         // 0 then asks for no room rather than refusing the job on a missing number.
-        info.size_bytes.unwrap_or(0),
+        source_size.unwrap_or(0),
     )?;
     // Reserved from here on; release it if we bail out before `push`.
     let output = state
@@ -742,6 +772,7 @@ fn enqueue(
         };
         let spec = if is_burn(r) {
             queue::JobSpec::Burn {
+                clip,
                 job: BurnJob {
                     transcript: job,
                     output: output.clone(),
@@ -749,7 +780,7 @@ fn enqueue(
                 },
             }
         } else {
-            queue::JobSpec::Whisper { job }
+            queue::JobSpec::Whisper { job, clip }
         };
         return Ok(state.queue.push_spec(recipe_id, input, out_s, spec));
     }
@@ -760,9 +791,13 @@ fn enqueue(
             return Err(human(e));
         }
     };
-    Ok(state
-        .queue
-        .push(recipe_id, input, out_s, argv, info.duration_s))
+    Ok(state.queue.push(
+        recipe_id,
+        input,
+        out_s,
+        studio::with_range(argv, clip, &r.id),
+        info.duration_s,
+    ))
 }
 
 #[tauri::command]
@@ -857,11 +892,47 @@ fn whisper_worker(q: Queue) {
                 .as_ref()
                 .ok_or("whisper-cli not found".to_string())?;
             let res = match &job.spec {
-                queue::JobSpec::Whisper { job: wj } => {
-                    mediachef_core::transcribe::run_whisper(ffmpeg, whisper, wj, &job.cancel, on_p)
+                queue::JobSpec::Whisper { job: wj, clip } => {
+                    let mut spec = wj.clone();
+                    let temp;
+                    if let Some(bounds) = clip {
+                        temp = tempfile::tempdir().map_err(human)?;
+                        let path = temp.path().join("clip.wav");
+                        studio::prepare_speech(
+                            ffmpeg,
+                            &spec.input,
+                            *bounds,
+                            false,
+                            &path,
+                            &job.cancel,
+                        )?;
+                        spec.input = path;
+                    }
+                    mediachef_core::transcribe::run_whisper(
+                        ffmpeg,
+                        whisper,
+                        &spec,
+                        &job.cancel,
+                        on_p,
+                    )
                 }
-                queue::JobSpec::Burn { job: bj } => {
-                    burn::run_burn(ffmpeg, whisper, bj, &job.cancel, on_p)
+                queue::JobSpec::Burn { job: bj, clip } => {
+                    let mut spec = bj.clone();
+                    let temp;
+                    if let Some(bounds) = clip {
+                        temp = tempfile::tempdir().map_err(human)?;
+                        let path = temp.path().join("clip.mp4");
+                        studio::prepare_speech(
+                            ffmpeg,
+                            &spec.transcript.input,
+                            *bounds,
+                            true,
+                            &path,
+                            &job.cancel,
+                        )?;
+                        spec.transcript.input = path;
+                    }
+                    burn::run_burn(ffmpeg, whisper, &spec, &job.cancel, on_p)
                 }
                 queue::JobSpec::Ffmpeg { .. } => return Err("not a whisper job".to_string()),
             };
@@ -897,6 +968,19 @@ pub fn run() {
     let (shutdown_q, shutdown_dl) = (q.clone(), downloads);
 
     tauri::Builder::default()
+        .on_page_load(|webview, payload| {
+            if std::env::var("MEDIACHEF_SELFTEST").as_deref() == Ok("studio")
+                && webview.label() == "main"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
+            {
+                if std::env::var("MEDIACHEF_CHECK_SUITE").as_deref() == Ok("parity") {
+                    let _ = webview.eval("window.checkParity = true");
+                }
+                if let Err(e) = webview.eval(include_str!("studio-check.js")) {
+                    eprintln!("QA error: {e}");
+                }
+            }
+        })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
@@ -908,6 +992,7 @@ pub fn run() {
         // уже вмешательство в чужие приложения.
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .manage(studio::Studio::default())
         .manage(state)
         .setup(move |app| {
             // ретрансляция событий очереди в webview
@@ -921,6 +1006,45 @@ pub fn run() {
             let loaded = settings::load(&settings_dir(app.handle()));
             let workers = loaded.ffmpeg_workers;
             *settings.lock().unwrap() = loaded;
+            if std::env::var("MEDIACHEF_SELFTEST").as_deref() == Ok("studio") {
+                use tauri::Listener;
+                if let Some(window) = app.get_webview_window("main") {
+                    if let Ok(preset) = std::env::var("MEDIACHEF_CHECK_SIZE") {
+                        let (w, h) = if preset == "small" {
+                            (760., 592.)
+                        } else {
+                            (1440., 932.)
+                        };
+                        let _ = window.set_size(tauri::LogicalSize::new(w, h));
+                    }
+                }
+                let out = tempfile::Builder::new()
+                    .prefix("MediaChef-check-")
+                    .tempdir()?
+                    .keep();
+                eprintln!("QA folder: {}", out.display());
+                if std::env::var("MEDIACHEF_CHECK_SUITE").as_deref() == Ok("parity") {
+                    std::fs::write(
+                        out.join("fixture.png"),
+                        include_bytes!("../icons/128x128.png"),
+                    )?;
+                }
+                let mut prefs = settings.lock().unwrap();
+                prefs.language = "ru".into();
+                prefs.theme = "dark".into();
+                prefs.notifications = false;
+                prefs.output_mode = "fixed".into();
+                prefs.output_dir = Some(out.display().to_string());
+                prefs.dictation.enabled = false;
+                drop(prefs);
+                let handle = app.handle().clone();
+                app.listen("studio:report", move |e| {
+                    eprintln!("QA {}", e.payload());
+                    if e.payload() == "\"PASS\"" || e.payload() == "\"FAIL\"" {
+                        handle.exit(if e.payload() == "\"PASS\"" { 0 } else { 1 })
+                    }
+                });
+            }
             // Полосы независимы: транскрибация занимает минуты, и ffmpeg-очередь
             // всё это время обязана разбираться. Внутри ffmpeg-полосы — столько
             // одновременных задач, сколько выбрано в настройках (1..=3); значение
@@ -951,6 +1075,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             recipes,
             probe_file,
+            studio::studio_text,
+            studio::studio_example,
+            studio::studio_preview,
+            studio::studio_record,
+            studio::studio_level,
+            studio::studio_transcribe,
+            studio::studio_cancel_transcription,
             preview,
             enqueue,
             cancel,
@@ -965,6 +1096,7 @@ pub fn run() {
             system_locale,
             platform_info,
             dictation_status,
+            dictation_retry,
             dictation_open_accessibility,
             dictation_open_microphone,
             dictation_input_devices

@@ -201,17 +201,18 @@ Press a global hotkey anywhere, speak, press it again, and the text appears
 where your cursor is. Recognition is the same local whisper.cpp the recipes use,
 so nothing is uploaded and nothing is billed per minute.
 
-**It is off by default.** The switch and the hotkey live on the Settings screen;
-the rest of the block is still edited by hand until the Dictation screen lands
-in wave 5.2. Both halves write the same `dictation` block of the same
-`settings.json`, and a change to the hotkey takes effect immediately — no
-restart:
+Open **Dictation** to change the microphone, shortcut, activation mode, language,
+models and destination. The shortcut is enabled by default on a fresh macOS
+installation. Existing preferences take precedence when upgrading. The record
+button transcribes into MediaChef itself. Use the global shortcut to deliver
+text to another app. Here is an example of the `settings.json` block.
 
 ```json
 {
   "dictation": {
     "enabled": true,
     "hotkey": "RightOption",
+    "activation": "toggle",
     "model": "small",
     "preview_model": "tiny",
     "language": "",
@@ -224,7 +225,8 @@ restart:
 
 | Key | Values | Notes |
 | --- | --- | --- |
-| `enabled` | `true` \| `false` | off by default; the hotkey is not registered at all until you turn it on |
+| `enabled` | `true` \| `false` | on by default on macOS, off elsewhere |
+| `activation` | `toggle` \| `hold` \| `auto` | press twice (default), hold to talk, or accept either gesture |
 | `hotkey` | macOS: `RightOption` by default, also `RightCommand`; Windows: `RightCtrl` by default, also `RightAlt`, `CapsLock`; everywhere: `Ctrl+Option+Space`, `Ctrl+Option+D` (the Linux default) | see below; on macOS the lone modifiers need the Accessibility permission, on Windows nothing |
 | `model` | `tiny` \| `base` \| `small` \| `large-v3-turbo` | `small` by default: the recipes use it too, so it is usually already on disk |
 | `preview_model` | same list | `tiny` by default: the live preview in the overlay re-transcribes the whole buffer every 1.5 s and has to keep up with speech; it does not affect the result |
@@ -245,8 +247,7 @@ hands. A modifier on its own types nothing by definition; this is how
 push-to-talk works in Discord and in dictation tools like Wispr Flow. The
 *right* `Option` (and `RightCommand` as the alternative) is chosen because
 macOS assigns no action of its own to it — unlike the Globe/Fn key — and
-because shortcuts are almost always pressed with the left one. Hold it and
-speak, or tap it once to start and again to stop; press it together with
+because shortcuts are almost always pressed with the left one. Tap it once to start and again to stop. You can also enable hold-to-talk. Press it together with
 `Shift` and the text is sent with Enter. If you press another key while
 holding it, that is a shortcut, not dictation — the recording is cancelled.
 The plugin's global shortcuts cannot express a lone modifier, so this is a
@@ -275,32 +276,14 @@ so the app counts for you.
 
 ### The Accessibility permission
 
-`delivery: "type"` puts the text where the cursor is, which on macOS counts as
-synthetic input and needs the **Accessibility** permission. The first attempt
-after a fresh install will not type anything: instead you get a notification and
-the right pane of System Settings opens by itself. Switch MediaChef on there,
-restart the app, and it works — verified on a real machine.
+On macOS, grant Accessibility access to MediaChef to use a standalone modifier
+or type into the focused field. Allow microphone access when prompted. If the
+first press requests permission, press again after granting it to start talking.
 
-Two things about that permission, both stated here rather than discovered later:
-
-- **It does not survive updates, and the app heals that itself.** macOS ties
-  the permission to the app's code signature; an ad-hoc-signed build gets a new
-  signature every time, so after an update the toggle in System Settings stays
-  on while the permission is gone — and flipping it off and on does *not*
-  rebind it (tried on a real machine). A self-signed certificate was tried and
-  rejected: the Accessibility toggle then works, but `tccd` silently drops the
-  *microphone* request from an app whose certificate the system does not trust
-  — no prompt, no entry, zeros on the input. So the app stays ad-hoc and, when
-  it finds itself without access, runs `tccutil reset Accessibility
-  com.mediachef.dev` on its own entry and calls
-  `AXIsProcessTrustedWithOptions(prompt)`, which makes macOS show its own dialog
-  and put MediaChef back into the list; the microphone gets the same treatment
-  on the first silent recording. One toggle plus one "Allow" per update is the
-  honest price of not paying Apple $99 a year.
-- **Nothing is lost when the permission is missing.** `type` writes to the
-  clipboard before giving up, so the worst case is one `Cmd+V`; the app says so
-  instead of failing silently, and if the toggle is already on it tells you to
-  flip it off and on.
+An update may change the app signature. If the shortcut stops responding,
+open **Dictation** and check permissions for MediaChef. Re-add the current
+copy in System Settings if the existing entry is stale, then retry registration.
+When typing is unavailable, the application can copy the recognized text instead.
 
 There is no third delivery mode. A `paste` option — clipboard plus a synthetic
 `Cmd+V` — existed briefly and crashed the app on its first real use; typing

@@ -1,6 +1,6 @@
 [package]
 name = "mediachef"
-version = "0.1.0"
+version = "1.0.0"
 description = "FFmpeg for humans + local transcription"
 authors = ["Egor Protasov <hello@mediachef.app>"]
 homepage = "https://mediachef.app"
@@ -26,7 +26,7 @@ tauri-build = { version = "2", features = [] }
 # под монобровью превращается в чёрный прямоугольник поверх строки меню.
 # Цена флага — закрытая дорога в Mac App Store; мы туда и так не идём:
 # приложение под GPL-3.0 и без подписи Apple.
-tauri = { version = "2", features = ["macos-private-api"] }
+tauri = { version = "2", features = ["macos-private-api", "protocol-asset"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
@@ -77,6 +77,7 @@ mediachef-core = { path = "../core" }
 # исключения. Версия та же, что уже тянет tao; флаг `exception` в дереве тоже
 # уже есть, так что новых зависимостей это не добавляет.
 objc2 = { version = "0.6", features = ["exception"] }
+block2 = "0.6"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Хук клавиатуры для триггера-одиночки на Windows (modkey.rs). Версия — та,

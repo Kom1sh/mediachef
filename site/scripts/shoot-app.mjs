@@ -21,11 +21,12 @@
  * Запуск:  npm run shots     (сначала соберите фронтенд: cd ../app && npm run build)
  */
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { parse } from "yaml";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const APP_DIST = join(here, "..", "..", "app", "dist");
@@ -76,18 +77,20 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 
 /**
  * Подставной Tauri IPC. Возвращает ровно то, что нужно пустому главному экрану:
- * очередь без задач, рецепты не нужны (список появляется только когда на доске
- * есть файл), обновлений нет — иначе поверх кадра встала бы полоса «вышла
- * версия», которой на снимке быть не должно.
+ * пустая очередь, реальный каталог рецептов и выбранная тема.
  *
  * Неизвестная команда отвечает null, а не падает: любой вызов, о котором я не
  * подумал, тогда просто ничего не меняет на экране — вместо необработанного
  * промиса, который снял бы половину интерфейса.
  */
+const recipesDir = join(here, "..", "..", "recipes");
+const recipes = await Promise.all((await readdir(recipesDir))
+  .filter(name => name.endsWith(".yaml"))
+  .map(async name => ({ params: [], ...parse(await readFile(join(recipesDir, name), "utf8")) })));
 function tauriStub(locale, theme, version) {
   return `
     const CANNED = {
-      "recipes": [],
+      "recipes": ${JSON.stringify(recipes)},
       "jobs": [],
       "models_list": [],
       "settings_get": {
@@ -126,7 +129,7 @@ const version = JSON.parse(
   await readFile(join(here, "..", "..", "app", "src-tauri", "tauri.conf.json"), "utf8"),
 ).version;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {});
 let made = 0;
 try {
   for (const locale of LOCALES) {
@@ -141,7 +144,12 @@ try {
       await page.goto(base, { waitUntil: "load" });
       // Ждём не таймер, а сам интерфейс: приглашение положить файл появляется
       // после того, как локаль доехала из подставного settings_get.
-      await page.waitForSelector("main h1", { timeout: 15000 });
+      await page.waitForSelector("#firstRun #choose", { timeout: 15000 });
+      await page.waitForFunction(
+        ([lang, mode]) => document.documentElement.lang === lang && document.documentElement.dataset.theme === mode,
+        [locale, theme],
+      );
+      await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(
         () => document.documentElement.lang && document.fonts.status === "loaded",
         null,

@@ -10,7 +10,7 @@ export default {
   crumb: "Video in SRT",
 
   answer:
-    "Scarica una volta un modello Whisper in «Modelli» e trascina il video in MediaChef. Scegli «Crea sottotitoli SRT per un video» e fai clic su «Aggiungi alla coda» per ottenere clip.subs.srt. Controlla nomi e tempi in un editor. Per stampare il testo nell’immagine, scegli «Imprimi i sottotitoli nel video». La ricetta genera nuovi sottotitoli dall’audio. Non usa un file .srt già corretto.",
+    "Scarica una volta un modello Whisper in «Modelli» e trascina il video in MediaChef. Scegli «Crea sottotitoli SRT per un video» e fai clic su «Crea sottotitoli SRT per un video» per ottenere clip.subs.srt. Controlla nomi e tempi in un editor. Per stampare il testo nell’immagine, scegli «Imprimi i sottotitoli nel video». La ricetta genera nuovi sottotitoli dall’audio. Non usa un file .srt già corretto.",
 
   facts: [
     { k: "Cosa serve", v: `MediaChef ${FACTS.version} più uno scaricamento del modello, una volta sola` },
@@ -47,13 +47,13 @@ export default {
       p: "«Crea sottotitoli SRT per un video» prende il video direttamente: non serve estrarre prima l'audio. MediaChef decodifica la traccia nel mono a 16 kHz che Whisper pretende, in una cartella temporanea che non vedrai mai.",
     },
     {
-      h: "Fai clic su «Aggiungi alla coda»",
+      h: "Fai clic su «Crea sottotitoli SRT per un video»",
       p: "Al termine apri clip.subs.srt dalla coda. Lì trovi il percorso del file.",
     },
   ],
   shotAlt:
-    "MediaChef pronto a convertire: il piano di lavoro aspetta un file video, la coda dei lavori è a destra.",
-  shotCaption: "Il piano di lavoro dove arriva il video. Le ricette compaiono quando MediaChef ha letto il file.",
+    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
+  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {
