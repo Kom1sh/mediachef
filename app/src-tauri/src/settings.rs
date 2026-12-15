@@ -54,30 +54,23 @@ pub struct AppSettings {
 /// Правятся на вкладке «Диктовка» в приложении; `settings.json` — то же самое
 /// руками. Вкладка пишет в те же поля и принимает обратно то, что здесь
 /// починил `sanitize`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Activation {
+    #[default]
+    Toggle,
+    Hold,
+    Auto,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Dictation {
-    /// Выключена по умолчанию: пока человек её не включил, приложение ведёт
-    /// себя ровно как прежде — глобальный хоткей не регистрируется вовсе.
+    /// On Mac the default is Right Option. Explicit user settings win.
     pub enabled: bool,
-    /// Комбинация в формате плагина глобальных хоткеев.
-    ///
-    /// Одиночный модификатор (правый Cmd) хоткеем быть не может — тип
-    /// `Shortcut` требует обычную клавишу, — поэтому это всегда комбинация.
-    ///
-    /// По умолчанию `Option+Space`, и выбор тут не вкусовой. Глобальный хоткей
-    /// перехватывается **до** всех приложений, поэтому занимать им `Cmd`+букву
-    /// нельзя: это ровно тот класс комбинаций, которым приложения занимают свои
-    /// меню, и `Cmd+D` глобально сломал бы «дублировать» и «закладку» вообще
-    /// везде. `Ctrl+Shift`+буква ничем не лучше — такие занимают редакторы и
-    /// терминалы (в Claude Code `Ctrl+Shift+D` уже занят).
-    ///
-    /// `Option+Space` не заявлен ни системой, ни типовыми приложениями: `Cmd`
-    /// со Space — это Spotlight, `Ctrl` со Space — переключение раскладки, а
-    /// `Option` со Space свободен. Цена одна и небольшая: в текстовых полях
-    /// macOS эта комбинация вставляет неразрывный пробел, и после регистрации
-    /// хоткея так делать больше нельзя.
+    /// Single modifiers use the native handler, combinations use the plugin.
     pub hotkey: String,
+    pub activation: Activation,
     /// Идентификатор модели whisper, как в `core/models.rs`.
     ///
     /// `small`, а не `large-v3-turbo`: это та же модель, что у рецептов
@@ -168,8 +161,9 @@ impl Dictation {
 impl Default for Dictation {
     fn default() -> Self {
         Self {
-            enabled: false,
+            enabled: cfg!(target_os = "macos"),
             hotkey: Self::DEFAULT_HOTKEY.into(),
+            activation: Activation::default(),
             model: "small".into(),
             preview_model: "tiny".into(),
             input_device: String::new(),
@@ -413,15 +407,49 @@ mod tests {
     }
 
     #[test]
-    fn dictation_is_off_by_default() {
+    fn old_dictation_profile_defaults_to_toggle_without_changing_key_or_models() {
+        let dir = tempfile::tempdir().unwrap();
+        write(
+            dir.path(),
+            r#"{"dictation":{"enabled":true,"hotkey":"RightOption","model":"large-v3-turbo","delivery":"type"}}"#,
+        );
+        let mut settings = load(dir.path());
+        assert_eq!(settings.dictation.activation, Activation::Toggle);
+        assert!(settings.dictation.enabled);
+        assert_eq!(settings.dictation.model, "large-v3-turbo");
+        assert_eq!(settings.dictation.delivery, "type");
+        for mode in [Activation::Hold, Activation::Auto, Activation::Toggle] {
+            settings.dictation.activation = mode;
+            save(dir.path(), &settings).unwrap();
+            assert_eq!(load(dir.path()), settings);
+        }
+    }
+
+    #[test]
+    fn dictation_has_platform_defaults() {
         let d = AppSettings::default().dictation;
-        assert!(!d.enabled, "диктовка обязана быть выключена по умолчанию");
+        assert_eq!(d.enabled, cfg!(target_os = "macos"));
+        assert_eq!(d.hotkey, Dictation::DEFAULT_HOTKEY);
         assert_eq!(
             d.model, "small",
             "модель по умолчанию — та же, что у рецептов"
         );
         assert_eq!(d.delivery, "clipboard");
         assert_eq!(d.history_depth, 0, "история по умолчанию не пишется");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn mac_keeps_explicit_opt_out_and_chosen_key() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(load(dir.path()).dictation.hotkey, "RightOption");
+        write(
+            dir.path(),
+            r#"{"dictation":{"enabled":false,"hotkey":"RightCommand"}}"#,
+        );
+        let d = load(dir.path()).dictation;
+        assert!(!d.enabled);
+        assert_eq!(d.hotkey, "RightCommand");
     }
 
     /// Файл настроек прежней версии не содержит блока диктовки вовсе —

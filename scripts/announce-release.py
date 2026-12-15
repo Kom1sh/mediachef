@@ -156,6 +156,10 @@ def announce():
     statuses = f"{repo}/statuses/{sha}"
     github(statuses, {"context": context, "state": "pending", "description": "Sending the Telegram post"})
     text = (
+        "MediaChef 1.0 is out. Drop in a recording and choose a task in Auto mode. "
+        "Transcribe audio or video, select a clip on the timeline, and retry just the files that need it.\n\n"
+        f"Download for macOS, Windows or Linux:\n{release['html_url']}"
+    ) if tag == "v1.0.0" else (
         f"MediaChef {tag} is out.\n\n"
         f"Download for macOS, Windows or Linux and see what changed:\n{release['html_url']}"
     )

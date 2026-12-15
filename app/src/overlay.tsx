@@ -179,6 +179,7 @@ function Overlay() {
             />
             <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.2 }}>
               {CAPTION[status.phase]}
+              {status.phase!=="done"&&<span style={{color:"#bbb",fontWeight:400}}> · Esc — отменить</span>}
             </span>
             <span style={{ marginLeft: "auto" }}>
               {status.phase === "listening" ? <Meter level={status.level} /> : null}

@@ -1,17 +1,21 @@
-**MediaChef 0.8.8 — исправление субтитров на Windows**
+**MediaChef 1.0**
 
-На некоторых компьютерах Windows блокировала запуск Whisper с ошибкой 4551. Из-за этого прерывалось создание SRT, даже когда MediaChef уже извлёк звук из видео. Теперь распознавание речи на Windows работает внутри MediaChef. Это изменение касается также расшифровки, перевода речи и диктовки. Уже скачанные модели можно использовать сразу.
+Перетащите видео или аудио в окно и выберите «В текст». В режиме «Авто» MediaChef покажет подходящие действия для ваших файлов.
 
-Если Windows блокирует другой компонент, MediaChef объяснит причину на языке интерфейса. Технические подробности по-прежнему доступны в журнале задачи.
+- Выбирайте фрагмент на таймлайне, проверяйте его в плеере и сохраняйте текст, субтитры, звук или видео.
+- Открывайте отдельные файлы из группы, добавляйте новые во время обработки и повторяйте только пропущенные или неудачные задания.
+- Для диктовки нажмите горячую клавишу один раз для начала и ещё раз для остановки. Удержание можно выбрать в настройках. Esc отменяет диктовку.
 
-На macOS после обновления может понадобиться заново разрешить универсальный доступ и доступ к микрофону для диктовки.
+Уже скачанные модели и настройки сохраняются при обновлении с 0.8.8. На macOS для диктовки может потребоваться снова разрешить доступ к микрофону и включить MediaChef в разделе «Универсальный доступ».
 
 ---
 
-**MediaChef 0.8.8 — Windows subtitle fix**
+**MediaChef 1.0**
 
-Windows App Control could block Whisper with error 4551 after MediaChef extracted the audio from a video. Speech recognition now runs inside MediaChef on Windows. This covers subtitles, transcription, speech translation and dictation. Your downloaded models are ready to use.
+Drop in a video or audio recording to transcribe it. Auto mode shows the actions that fit your files.
 
-If Windows blocks another media tool, the job now explains the policy restriction in your language. You can expand the error to see the original log.
+- Select a clip on the timeline, preview it, then export text, subtitles, audio or video.
+- Work on individual files in a batch, add more while jobs are running and retry only skipped or failed jobs.
+- Press the dictation shortcut once to start and again to stop. Hold-to-talk is still available in settings. Press Esc to cancel.
 
-On macOS, dictation may ask for Accessibility and microphone permissions again after the update.
+Updating from 0.8.8 keeps your downloaded models and settings. On macOS, you may need to grant MediaChef Accessibility and microphone permissions again for dictation.

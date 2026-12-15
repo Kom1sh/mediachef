@@ -86,6 +86,11 @@ pub(super) fn transcribe(
         params.n_threads = whisper_threads() as i32;
         params.language = language.as_ptr();
         params.translate = job.translate;
+        if job.translate && job.format == WhisperFormat::Srt {
+            params.token_timestamps = true;
+            params.max_len = 52;
+            params.split_on_word = true;
+        }
         if !job.prompt.is_empty() {
             params.initial_prompt = prompt.as_ptr();
         }

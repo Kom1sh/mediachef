@@ -1,0 +1,400 @@
+#root {
+  display: contents;
+}
+html {
+  background: light-dark(#f5f7f6,#101010);
+}
+body {
+  user-select: none;
+}
+input,
+textarea,
+pre,
+#transcript,
+#notice,
+.error {
+  user-select: text;
+}
+svg {
+  stroke-width: 1.8;
+}
+#brand {
+  gap: 10px;
+}
+#source {
+  display: flex;
+  align-items: center;
+}
+header:not(:has(#source)) strong {
+  border-right: none;
+}
+#screen {
+  position: relative;
+}
+#audioscreen,
+.mediaMessage {
+  position: absolute;
+  inset: auto;
+  max-width: 90%;
+  pointer-events: none;
+}
+#film {
+  background: light-dark(#e8eeea,#242424) center/100% 100% no-repeat;
+}
+#audio {
+  background: light-dark(#dcf4e7,#183c30) center/100% 96% no-repeat;
+  background-blend-mode: normal;
+}
+.thumb {
+  background: light-dark(#e8eeea,#262626) 0 center/2400% 100% no-repeat;
+}
+#track {
+  touch-action: none;
+}
+#items button span:nth-last-child(3) {
+  white-space: nowrap;
+}
+#items small {
+  letter-spacing: -0.25px;
+}
+#items button {
+  min-width: 0;
+}
+#notice {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 42vh;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#outName,
+.ell {
+  min-width: 0;
+}
+.boot {
+  grid-column: 1/-1;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  gap: 14px;
+}
+#folder .ell {
+  flex-shrink: 1;
+}
+.break {
+  overflow-wrap: anywhere;
+}
+dialog[open] {
+  color: var(--ink);
+}
+dialog h2 {
+  text-align: left;
+}
+dialog::backdrop {
+  background: #0009;
+}
+#catalogTitle {
+  color: inherit;
+}
+.catalogItem:disabled {
+  background: transparent;
+  color: light-dark(#5d6862,#929292);
+}
+#batch .qrow {
+  min-width: 0;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 76px;
+  margin: 20px 0;
+}
+.meter i {
+  display: block;
+  flex: 1;
+  background: var(--green);
+  border-radius: 1px;
+}
+#transcript {
+  max-height: 26vh;
+  overflow: auto;
+  min-height: 6.5em;
+  margin-bottom: 20px;
+}
+#voice-example {
+  margin-top: 16px;
+}
+.vsettings {
+  gap: var(--step);
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--green);
+}
+[disabled] {
+  opacity: 0.66;
+}
+@media (max-height: 690px), (max-width: 950px) {
+  .meter {
+    height: 36px;
+    margin: 14px 0;
+  }
+  #voice-example {
+    margin-top: 6px;
+  }
+  #transcript {
+    min-height: 4em;
+    max-height: 125px;
+    font-size: 16px;
+  }
+  .vsettings {
+    gap: 9px;
+  }
+  .vsettings textarea {
+    max-height: 58px;
+  }
+  .vsettings .fieldhint {
+    font-size: 12px;
+  }
+  #items small {
+    font-size: 11px;
+    letter-spacing: -0.35px;
+  }
+  .thumb {
+    width: 37px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+/* WKWebView expands modal grids to the height of the application window
+   if they have no intrinsic height. Let content size each dialog. */
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  min-height: 0;
+  max-height: calc(100dvh - 40px);
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  border-radius: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog[open]:focus {
+  outline: none;
+}
+dialog[open] > .modalHead {
+  min-height: 32px;
+  gap: 12px;
+  flex-shrink: 0;
+  justify-content: space-between;
+}
+.modalHead h2 {
+  line-height: 1.28;
+  margin: 0;
+  text-wrap: balance;
+}
+.modalClose {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  background: transparent;
+  padding: 0;
+}
+dialog[open] > p {
+  line-height: 1.5;
+}
+dialog[open] .row.model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px 114px;
+  gap: 16px;
+  align-items: center;
+  min-height: 66px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+dialog[open] .model:last-child {
+  border-bottom: 0;
+}
+dialog[open]:has(.modelList) {
+  width: min(490px, 90vw);
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.modelList {
+  border-top: 1px solid var(--line);
+}
+.modelName {
+  display: grid;
+  gap: 3px;
+}
+.modelState {
+  color: light-dark(#10643d,#71dba6);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.model button {
+  height: 34px;
+  padding: 0 10px;
+}
+.removeModel {
+  color: light-dark(#48544c,#d0d0d0);
+  border-color: transparent;
+  background: transparent;
+}
+.removeModel:hover {
+  background: light-dark(#ffebea,#462728);
+  color: light-dark(#9d2519,#ffb0ac);
+}
+dialog[open].library {
+  width: min(580px, 92vw);
+  gap: 15px;
+}
+dialog.library .catalog {
+  min-height: 0;
+  height: min(570px, calc(100dvh - 150px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.library .catalog .search,
+.library .filters,
+.recipeCount {
+  flex: none;
+}
+.library #results {
+  min-height: 0;
+  flex: 1;
+  padding: 0 4px 0 0;
+}
+.library .catalogItem {
+  padding: 0 12px;
+  min-height: 46px;
+  gap: 10px;
+}
+.library .catalogItem small {
+  flex: none;
+  font-size: 12px;
+}
+.recipeCount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#recipes {
+  margin-right: 12px;
+  padding-inline: 12px;
+  gap: 9px;
+}
+header #brand {
+  margin-right: 2px;
+}
+#recipes svg:last-child {
+  color: var(--dim);
+}
+#voice .dict {
+  min-width: 0;
+  overflow: auto;
+  max-height: 100%;
+  padding-block: 20px;
+}
+.hotkeyState {
+  margin: 14px 0 24px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.hotkeyState p {
+  margin: 4px 0;
+}
+.hotkeyState kbd {
+  font: 700 14px Manrope;
+  color: light-dark(#10643d,#83e5b3);
+}
+.hotkeyState button {
+  margin: 4px 10px 0 0;
+  padding-inline: 0;
+  color: light-dark(#10643d,#83e5b3);
+  font-size: 13px;
+}
+.hotkeyState button:hover {
+  background: transparent;
+  color: light-dark(#10643d,#b8f5d6);
+}
+#hotkeyEnabled {
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  header #meta {
+    display: none;
+  }
+  header strong {
+    padding-right: 10px;
+  }
+  #recipes {
+    margin-right: 4px;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    gap: 4px;
+  }
+  #recipes {
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  #recipes svg:first-child {
+    display: none;
+  }
+  #queue {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  #add {
+    margin: 0;
+  }
+  #source {
+    gap: 4px;
+  }
+  .hotkeyState {
+    margin: 8px 0 12px;
+    font-size: 13px;
+  }
+  .hotkeyState button {
+    font-size: 12px;
+    min-height: 26px;
+    margin-block: 0;
+  }
+}
+@media (max-height: 700px) {
+  dialog[open] {
+    gap: 12px;
+    padding: 16px 20px;
+    max-height: calc(100dvh - 24px);
+  }
+  dialog[open] .row.model {
+    min-height: 58px;
+    padding-block: 8px;
+  }
+  .hotkeyState {
+    font-size: 13px;
+    margin: 6px 0 10px;
+  }
+  #voice .dict {
+    padding-block: 12px;
+  }
+}

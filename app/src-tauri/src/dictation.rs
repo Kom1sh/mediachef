@@ -10,16 +10,9 @@
 //! `Instant` нельзя сконструировать произвольным, и тест на «отпустил через
 //! 20 мс» пришлось бы писать через настоящий `sleep`.
 
-/// Граница между коротким нажатием и удержанием.
-///
-/// Меньше — человек нажал и отпустил, значит включил запись переключателем и
-/// сейчас будет говорить. Больше — держит клавишу и говорит прямо сейчас.
-///
-/// Константа, а не настройка: это порог различения намерения, а не вкусовое
-/// предпочтение, и вынесение его в интерфейс только заставило бы человека
-/// подбирать число, которого он не знает. Значение взято из общей практики и
-/// на живых руках не проверено — единственный открытый вопрос спеки, уточняется
-/// в волне 5.2.
+use crate::settings::Activation;
+
+/// Only the optional automatic mode distinguishes a tap from a hold.
 pub const HOLD_THRESHOLD_MS: u64 = 350;
 
 /// Что случилось.
@@ -30,9 +23,7 @@ pub enum Event {
     Pressed,
     /// Отпущена комбинация диктовки.
     Released,
-    /// Escape. Регистрируется глобально только на время записи и снимается
-    /// сразу после — постоянно висящий глобальный Escape сломал бы его во всех
-    /// остальных приложениях.
+    /// Cancel the current overlay session. Escape is never reserved globally.
     Escape,
     /// Расшифровка закончилась, чем бы она ни закончилась.
     TranscriptionDone,
@@ -44,10 +35,12 @@ pub enum State {
     /// Ничего не происходит.
     #[default]
     Idle,
-    /// Клавишу держат, запись идёт. `pressed_at_ms` нужен, чтобы на отпускании
-    /// отличить удержание от короткого нажатия.
-    Holding { pressed_at_ms: u64 },
-    /// Запись идёт сама по себе: клавишу нажали коротко и отпустили.
+    /// Keep the activation policy of the first press until release.
+    Holding {
+        pressed_at_ms: u64,
+        mode: Activation,
+    },
+    /// Клавишу отпустили, запись продолжается.
     /// Остановится следующим нажатием.
     Toggled,
     /// Идёт расшифровка. `swallow_release` — признак того, что ближайшее
@@ -75,12 +68,13 @@ pub enum Action {
 ///
 /// Разбор по состояниям, а не по событиям: так таблица из спеки читается
 /// сверху вниз и видно, что ни один случай не забыт.
-pub fn step(state: State, event: Event, now_ms: u64) -> (State, Action) {
+pub fn step(state: State, event: Event, now_ms: u64, mode: Activation) -> (State, Action) {
     match (state, event) {
         // --- Покой ---
         (State::Idle, Event::Pressed) => (
             State::Holding {
                 pressed_at_ms: now_ms,
+                mode,
             },
             Action::StartRecording,
         ),
@@ -92,8 +86,17 @@ pub fn step(state: State, event: Event, now_ms: u64) -> (State, Action) {
         // --- Клавишу держат ---
         // Автоповтор. Именно из-за него нельзя писать «нажатие = переключить».
         (State::Holding { .. }, Event::Pressed) => (state, Action::Nothing),
-        (State::Holding { pressed_at_ms }, Event::Released) => {
-            if now_ms.saturating_sub(pressed_at_ms) >= HOLD_THRESHOLD_MS {
+        (
+            State::Holding {
+                pressed_at_ms,
+                mode,
+            },
+            Event::Released,
+        ) => {
+            if mode == Activation::Hold
+                || (mode == Activation::Auto
+                    && now_ms.saturating_sub(pressed_at_ms) >= HOLD_THRESHOLD_MS)
+            {
                 // Держал и говорил — значит закончил.
                 (
                     State::Transcribing {
@@ -159,8 +162,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-use tauri::AppHandle;
 use tauri::Listener;
+use tauri::{AppHandle, Emitter};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 /// Сколько знаков расшифровки показать в уведомлении.
@@ -252,15 +255,28 @@ struct Runtime {
     /// и выходят, как только он сменился: это надёжнее флага «идёт запись»,
     /// потому что переживает быстрое «начал-остановил-начал».
     generation: AtomicU64,
+    cancel: Mutex<CancelToken>,
     /// Последний предварительный текст. Пишет его цикл распознавания, читает
     /// тикер плашки — так на вебвью идёт один поток событий, а не два.
     preview: Mutex<String>,
     /// Какая комбинация сейчас зарегистрирована. Нужна, чтобы снять её при
     /// смене хоткея: снимать «ту, что в настройках» нельзя — там уже новая.
     registered: Mutex<Option<String>>,
+    active_key: Mutex<Option<String>>,
+    registration_error: Mutex<Option<String>>,
 }
 
 static RUNTIME: OnceLock<Arc<Runtime>> = OnceLock::new();
+// Keep the main window from navigating back on the same keystroke that
+// cancels the floating dictation panel.
+static OVERLAY_ACTIVE: AtomicBool = AtomicBool::new(false);
+pub(crate) fn overlay_active() -> bool {
+    OVERLAY_ACTIVE.load(Ordering::Acquire)
+}
+fn set_overlay_active(app: &AppHandle, active: bool) {
+    OVERLAY_ACTIVE.store(active, Ordering::Release);
+    let _ = app.emit_to("main", "dictation:active", active);
+}
 
 /// Потолок журнала. Дальше файл начинается заново.
 ///
@@ -322,23 +338,53 @@ pub fn apply(
                 send_after: AtomicBool::new(false),
                 registered_send: Mutex::new(None),
                 generation: AtomicU64::new(0),
+                cancel: Mutex::new(CancelToken::new()),
                 preview: Mutex::new(String::new()),
                 log,
                 registered: Mutex::new(None),
+                active_key: Mutex::new(None),
+                registration_error: Mutex::new(None),
             })
         })
         .clone();
 
-    maybe_selftest(app, &rt);
+    let result = apply_trigger(app, &rt);
+    if let Ok(mut error) = rt.registration_error.lock() {
+        *error = result.as_ref().err().cloned();
+    }
+    result
+}
+
+/// A successful native registration consumes the request. A macOS permission
+/// error must stay visible and must never reserve an unrelated shortcut.
+fn route_hotkey(
+    wanted: &str,
+    install: impl FnOnce(crate::modkey::Trigger) -> Result<(), String>,
+) -> Result<Option<String>, String> {
+    if let Some(trigger) = crate::modkey::Trigger::parse(wanted).filter(|t| t.supported()) {
+        match install(trigger) {
+            Ok(()) => return Ok(None),
+            Err(_) if cfg!(target_os = "windows") => return Ok(Some("Ctrl+Option+D".into())),
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(Some(crate::modkey::plugin_fallback(wanted)))
+}
+
+fn apply_trigger(app: &AppHandle, rt: &Arc<Runtime>) -> Result<(), String> {
+    *rt.active_key
+        .lock()
+        .map_err(|_| "Недоступно состояние клавиши")? = None;
+    maybe_selftest(app, rt);
     // Разрешение на микрофон — в журнал сразу: без него macOS отдаёт тишину
     // молча, и без этой строки тишина неотличима от сломанного микрофона.
     trace(
-        &rt,
+        rt,
         &format!("разрешение на микрофон: {}", deliver::microphone_status()),
     );
     // Самоотчёт плашки слушаем независимо от того, включена ли диктовка:
     // самопроверка гоняет плашку и при выключенной.
-    overlay_probe_listener_once(app, &rt);
+    overlay_probe_listener_once(app, rt);
 
     // Самопроверке плашки хоткей не нужен, и трогать разрешения ей нельзя. У
     // пробной сборки своя подпись, macOS считает её другой программой без
@@ -365,62 +411,45 @@ pub fn apply(
         if let Ok(sc) = prev.parse::<Shortcut>() {
             let _ = app.global_shortcut().unregister(sc);
         }
-        trace(&rt, &format!("снята регистрация «{prev}»"));
+        trace(rt, &format!("снята регистрация «{prev}»"));
     }
     let previous_send = rt.registered_send.lock().ok().and_then(|mut r| r.take());
     if let Some(prev) = previous_send {
         if let Ok(sc) = prev.parse::<Shortcut>() {
             let _ = app.global_shortcut().unregister(sc);
         }
-        trace(&rt, &format!("снята регистрация «{prev}»"));
+        trace(rt, &format!("снята регистрация «{prev}»"));
     }
 
     if !enabled {
         // Перехватчик модификатора тоже гасим: выключено — значит выключено.
         let _ = crate::modkey::configure(app, None);
-        trace(&rt, "диктовка выключена в настройках");
+        trace(rt, "диктовка выключена в настройках");
         return Ok(());
     }
 
-    warm_up_once(&rt);
+    warm_up_once(rt);
 
     // Триггер-одиночка идёт своим путём: плагин хоткеев его не умеет. Сначала
     // — что записанное значит на этой системе (правый ⌥ на Windows — правый
     // Ctrl), потом — есть ли здесь перехватчик для него.
     let wanted = crate::modkey::native(&wanted);
-    if let Some(trigger) = crate::modkey::Trigger::parse(&wanted) {
-        if trigger.supported() {
-            match install_modifier_trigger(app, &rt, trigger) {
-                Ok(()) => return Ok(()),
-                // Страховка Windows. Хук клавиатуры там новый (0.8.5), и живьём
-                // его проверить было не на чем. Не дала Windows поставить хук —
-                // диктовка не умирает, а уходит на прежнее Ctrl+Alt+D через
-                // плагин и говорит об этом. На маке ошибка значит «нет
-                // разрешения», и её честнее отдать как есть.
-                Err(e) if cfg!(target_os = "windows") => {
-                    trace(
-                        &rt,
-                        &format!(
-                            "триггер {}: {e} — страховка, переходим на Ctrl+Alt+D",
-                            trigger.describe()
-                        ),
-                    );
-                    deliver::notify(
-                        app,
-                        "Диктовка",
-                        &format!(
-                            "Не удалось включить {} — пока диктовка работает по Ctrl+Alt+D.",
-                            trigger.describe()
-                        ),
-                    );
-                }
-                Err(e) => return Err(e),
-            }
+    let registration = route_hotkey(&wanted, |trigger| {
+        install_modifier_trigger(app, rt, trigger)
+    });
+    let wanted = match registration {
+        Ok(None) => {
+            *rt.active_key.lock().unwrap() = Some(wanted);
+            return Ok(());
         }
-    }
-    let _ = crate::modkey::configure(app, None);
-    let wanted = crate::modkey::plugin_fallback(&wanted);
-
+        Ok(Some(shortcut)) => shortcut,
+        Err(e) => {
+            let _ = crate::modkey::configure(app, None);
+            trace(rt, &format!("Не удалось включить {wanted}: {e}"));
+            return Err(e);
+        }
+    };
+    crate::modkey::configure(app, None)?;
     let shortcut: Shortcut = wanted
         .parse()
         .map_err(|e| format!("не разобрать комбинацию «{wanted}»: {e}"))?;
@@ -452,18 +481,18 @@ pub fn apply(
                     if let Ok(mut r) = rt.registered_send.lock() {
                         *r = Some(send.clone());
                     }
-                    trace(&rt, &format!("зарегистрирована «{send}» — с отправкой"));
+                    trace(rt, &format!("зарегистрирована «{send}» — с отправкой"));
                 }
                 Err(e) => trace(
-                    &rt,
+                    rt,
                     &format!("«{send}» занята, режим с отправкой выключен: {e}"),
                 ),
             },
-            Err(e) => trace(&rt, &format!("не разобрать «{send}»: {e}")),
+            Err(e) => trace(rt, &format!("не разобрать «{send}»: {e}")),
         }
     } else {
         trace(
-            &rt,
+            rt,
             "в основной комбинации уже есть Shift — второго хоткея не будет",
         );
     }
@@ -471,12 +500,13 @@ pub fn apply(
     if let Ok(mut r) = rt.registered.lock() {
         *r = Some(wanted.clone());
     }
+    *rt.active_key.lock().unwrap() = Some(wanted.clone());
     // Состояние сбрасываем: после смены хоткея машина не должна помнить, что
     // «клавишу держат» — держали-то другую.
     if let Ok(mut st) = rt.state.lock() {
         *st = State::Idle;
     }
-    trace(&rt, &format!("зарегистрирована «{wanted}»"));
+    trace(rt, &format!("зарегистрирована «{wanted}»"));
     Ok(())
 }
 
@@ -485,12 +515,44 @@ pub(crate) fn handle(app: &AppHandle, event: Event, with_enter: bool) {
     let Some(rt) = RUNTIME.get().cloned() else {
         return;
     };
+    if std::env::var("MEDIACHEF_SELFTEST").is_ok_and(|v| v == "level" || v == "keys") {
+        trace(&rt, &format!("Проверка горячей клавиши: {event:?}"));
+        return;
+    }
+    // A key-down delivered to a stale callback must not start recording.
+    if event == Event::Pressed && rt.active_key.lock().map_or(true, |v| v.is_none()) {
+        return;
+    }
+    if event == Event::Pressed && deliver::microphone_status() != "authorized" {
+        let app = app.clone();
+        let rt = rt.clone();
+        std::thread::spawn(move || {
+            match deliver::ensure_microphone_access() {
+                Ok(()) => deliver::notify(
+                    &app,
+                    "Диктовка",
+                    "Микрофон доступен. Нажмите горячую клавишу ещё раз.",
+                ),
+                Err(e) => deliver::notify(&app, "Диктовка", &e),
+            }
+            trace(
+                &rt,
+                &format!("Доступ к микрофону: {}", deliver::microphone_status()),
+            );
+        });
+        return;
+    }
+    let mode = rt
+        .settings
+        .lock()
+        .map(|s| s.dictation.activation)
+        .unwrap_or_default();
     let (before, action, after) = {
         let Ok(mut st) = rt.state.lock() else {
             return;
         };
         let before = *st;
-        let (next, action) = step(before, event, now_ms());
+        let (next, action) = step(before, event, now_ms(), mode);
         *st = next;
         (before, action, next)
     };
@@ -512,13 +574,8 @@ pub(crate) fn handle(app: &AppHandle, event: Event, with_enter: bool) {
     perform(app, &rt, action);
 }
 
-/// Ставит триггер-модификатор (правый ⌥ или ⌘) вместо комбинации плагина.
-///
-/// Без «Универсального доступа» перехватчик клавиатуры не создать, поэтому
-/// сначала проверяем разрешение и, если его нет, показываем окно с
-/// инструкцией — с фонового потока, окно блокирующее. Возвращаем ошибку:
-/// снаружи она станет уведомлением «диктовка не включилась», и человек будет
-/// знать, что делать дальше.
+/// A bare modifier needs Accessibility permission. Do not change
+/// privacy settings automatically. Retry only the selected trigger.
 fn install_modifier_trigger(
     app: &AppHandle,
     rt: &Arc<Runtime>,
@@ -528,29 +585,13 @@ fn install_modifier_trigger(
         *st = State::Idle;
     }
     if !deliver::can_paste() {
-        trace(
-            rt,
-            &format!(
-                "триггер {}: нет «Универсального доступа», перехватчик не ставим",
-                trigger.describe()
-            ),
-        );
-        let app = app.clone();
-        let rt = rt.clone();
-        std::thread::Builder::new()
-            .name("dictation-ask".into())
-            .spawn(move || ask_permission_once(&app, &rt, deliver::PermissionReason::Hotkey))
-            .ok();
-        return Err("нужно разрешение «Универсальный доступ» — окно с инструкцией открыто".into());
+        return Err(format!(
+            "Для клавиши «{}» включите «Универсальный доступ» для MediaChef 1.0.",
+            trigger.describe()
+        ));
     }
     crate::modkey::configure(app, Some(trigger))?;
-    trace(
-        rt,
-        &format!(
-            "триггер: {} — зажать и говорить, нажать — включить, с Shift — отправить",
-            trigger.describe()
-        ),
-    );
+    trace(rt, &format!("триггер: {}", trigger.describe()));
     Ok(())
 }
 
@@ -650,6 +691,25 @@ fn selftest_mic(app: &AppHandle, rt: &Arc<Runtime>) {
 /// фонового (там живёт расшифровка).
 fn maybe_selftest(app: &AppHandle, rt: &Arc<Runtime>) {
     let mode = std::env::var("MEDIACHEF_SELFTEST").unwrap_or_default();
+    if mode == "level" {
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            let rt = rt.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(2));
+                let check =
+                    deliver::ensure_microphone_access().and_then(|_| crate::mic::check_level());
+                trace(
+                    &rt,
+                    &format!(
+                        "Короткая проверка уровня: {check:?}, доступ: {}",
+                        deliver::microphone_status()
+                    ),
+                );
+            });
+        });
+        return;
+    }
     if mode == "mic" {
         selftest_mic(app, rt);
         return;
@@ -746,6 +806,9 @@ fn perform(app: &AppHandle, rt: &Arc<Runtime>, action: Action) {
         // уведомления — человек и так видит, что ничего не произошло.
         Action::Reject => {}
         Action::StartRecording => {
+            set_overlay_active(app, true);
+            let cancel = CancelToken::new();
+            *rt.cancel.lock().unwrap() = cancel.clone();
             // Плашку — до микрофона, а не после. Первое открытие микрофона за
             // запуск занимает до двух секунд: просыпается CoreAudio. Человек,
             // не видя отклика, отпускал клавишу раньше, чем запись началась,
@@ -773,13 +836,14 @@ fn perform(app: &AppHandle, rt: &Arc<Runtime>, action: Action) {
                         *slot = Some(r);
                     }
                     spawn_meter(app, rt, gen);
-                    spawn_preview(rt, gen);
+                    spawn_preview(rt, gen, cancel);
                 }
                 Err(e) => {
                     // Не смогли открыть микрофон — возвращаемся в покой, иначе
                     // следующее нажатие попыталось бы «остановить» несуществующую
                     // запись.
                     trace(rt, &format!("микрофон не открылся: {e}"));
+                    set_overlay_active(app, false);
                     overlay::hide(app);
                     reset(rt);
                     deliver::notify(app, "Диктовка", &mic_error_text(&e));
@@ -787,6 +851,8 @@ fn perform(app: &AppHandle, rt: &Arc<Runtime>, action: Action) {
             }
         }
         Action::Cancel => {
+            rt.cancel.lock().unwrap().cancel();
+            set_overlay_active(app, false);
             rt.send_after.store(false, Ordering::Relaxed);
             // Поколение сдвигаем: фоновые потоки прошлой диктовки выйдут, а
             // плашка не останется висеть после отмены.
@@ -801,9 +867,13 @@ fn perform(app: &AppHandle, rt: &Arc<Runtime>, action: Action) {
         }
         Action::StopAndTranscribe => {
             let Some(rec) = rt.recorder.lock().ok().and_then(|mut s| s.take()) else {
+                set_overlay_active(app, false);
+                overlay::hide(app);
                 reset(rt);
                 return;
             };
+            let token = rt.cancel.lock().unwrap().clone();
+            let generation = rt.generation.load(Ordering::Acquire);
             let app = app.clone();
             let rt = rt.clone();
             // Расшифровка занимает секунды и обязана уйти с потока обработчика
@@ -811,11 +881,30 @@ fn perform(app: &AppHandle, rt: &Arc<Runtime>, action: Action) {
             std::thread::Builder::new()
                 .name("dictation-transcribe".into())
                 .spawn(move || {
-                    transcribe_and_deliver(&app, &rt, rec);
+                    transcribe_and_deliver(&app, &rt, rec, &token);
                     // Поколение сдвигаем ПЕРЕД тем, как убрать плашку: иначе
                     // тикер успел бы нарисовать её заново после закрытия окна.
-                    rt.generation.fetch_add(1, Ordering::Relaxed);
+                    if token.is_cancelled()
+                        || rt
+                            .generation
+                            .compare_exchange(
+                                generation,
+                                generation + 1,
+                                Ordering::AcqRel,
+                                Ordering::Acquire,
+                            )
+                            .is_err()
+                    {
+                        return;
+                    }
                     std::thread::sleep(DONE_LINGER);
+                    // An old, cancelled job must not hide a new dictation.
+                    if token.is_cancelled()
+                        || rt.generation.load(Ordering::Acquire) != generation + 1
+                    {
+                        return;
+                    }
+                    set_overlay_active(&app, false);
                     overlay::hide(&app);
                     handle(&app, Event::TranscriptionDone, false);
                 })
@@ -881,7 +970,7 @@ fn has_recorder(rt: &Arc<Runtime>) -> bool {
 /// точности лучше, чем без показа. Словарь передаётся и сюда — тот же
 /// `--prompt`, что у финального прохода, чтобы термины в плашке и в поле
 /// писались одинаково.
-fn spawn_preview(rt: &Arc<Runtime>, generation: u64) {
+fn spawn_preview(rt: &Arc<Runtime>, generation: u64, cancel: CancelToken) {
     let rt = rt.clone();
     std::thread::Builder::new()
         .name("dictation-preview".into())
@@ -941,7 +1030,7 @@ fn spawn_preview(rt: &Arc<Runtime>, generation: u64) {
                     &model,
                     &language,
                     &dictionary,
-                    &CancelToken::new(),
+                    &cancel,
                 ) {
                     Ok(t) => t,
                     // Тишина и короткие куски — обычное дело для превью, это не
@@ -970,6 +1059,8 @@ fn snapshot(rt: &Arc<Runtime>) -> Option<(Vec<f32>, u32)> {
 /// Состояние диктовки для её вкладки в приложении.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Status {
+    pub active_key: Option<String>,
+    pub registration_error: Option<String>,
     /// Выдан ли «Универсальный доступ» — без него не работает ни триггер, ни
     /// печать в поле. Спрашивается у системы в момент запроса, не кэшируется.
     pub accessibility: bool,
@@ -985,6 +1076,12 @@ pub struct Status {
 /// Снимок состояния для вкладки. Пустой путь — рантайм ещё не создан.
 pub fn status() -> Status {
     Status {
+        active_key: RUNTIME
+            .get()
+            .and_then(|rt| rt.active_key.lock().ok()?.clone()),
+        registration_error: RUNTIME
+            .get()
+            .and_then(|rt| rt.registration_error.lock().ok()?.clone()),
         accessibility: deliver::can_paste(),
         microphone: deliver::microphone_status().to_string(),
         log_path: RUNTIME
@@ -1040,7 +1137,7 @@ fn reset(rt: &Arc<Runtime>) {
 }
 
 /// Остановить запись, расшифровать, положить в буфер, сказать человеку.
-fn transcribe_and_deliver(app: &AppHandle, rt: &Arc<Runtime>, rec: Recorder) {
+fn transcribe_and_deliver(app: &AppHandle, rt: &Arc<Runtime>, rec: Recorder, cancel: &CancelToken) {
     let recording = match rec.stop() {
         Ok(r) => {
             trace(
@@ -1057,6 +1154,9 @@ fn transcribe_and_deliver(app: &AppHandle, rt: &Arc<Runtime>, rec: Recorder) {
             return;
         }
     };
+    if cancel.is_cancelled() {
+        return;
+    }
     // Причину остановки говорим до расшифровки: если устройство отвалилось,
     // человек должен понимать, почему фраза оборвалась на полуслове — но
     // записанное всё равно расшифровываем, терять его нельзя.
@@ -1138,15 +1238,19 @@ fn transcribe_and_deliver(app: &AppHandle, rt: &Arc<Runtime>, rec: Recorder) {
         "auto".into()
     };
 
-    match transcribe_wav(
+    let result = transcribe_wav(
         &ffmpeg,
         &whisper,
         &recording.path,
         &model,
         &lang,
         &dictionary,
-        &CancelToken::new(),
-    ) {
+        cancel,
+    );
+    if cancel.is_cancelled() {
+        return;
+    }
+    match result {
         Ok(text) if text.is_empty() => {
             no_speech(app, rt);
         }
@@ -1193,7 +1297,7 @@ fn deliver_text(app: &AppHandle, rt: &Arc<Runtime>, text: &str, delivery: &str) 
     if text.is_empty() {
         rt.send_after.store(false, Ordering::Relaxed);
     }
-    if delivery == "type" {
+    if delivery == "type" && deliver::can_paste() {
         match deliver::type_into_active_window(text) {
             Ok(()) => {
                 trace(rt, &format!("напечатано в активное поле: {chars} знаков"));
@@ -1268,17 +1372,8 @@ fn ask_permission_once(app: &AppHandle, rt: &Arc<Runtime>, reason: deliver::Perm
         deliver::notify(app, title, body);
         return;
     }
-    // Сюда попадают только без доступа: записи нет, она мёртвая (после
-    // обновления) или человек отказал. Во всех трёх случаях верно одно и то
-    // же: снять свою запись и попросить систему спросить заново — тогда macOS
-    // покажет свой диалог и сама добавит MediaChef в список. Переключение
-    // туда-сюда мёртвую запись не лечит — проверено.
-    let reset = deliver::reset_tcc("Accessibility");
     let trusted = deliver::request_accessibility_prompt();
-    trace(
-        rt,
-        &format!("«Универсальный доступ»: запись сброшена = {reset}, системный запрос показан, доступ сейчас = {trusted}"),
-    );
+    trace(rt, &format!("Запрошен Универсальный доступ: {trusted}"));
     match deliver::ask_about_permission(app, reason) {
         deliver::PermissionChoice::OpenSettings => {
             // Настройки уже открыты — их открывает сама модалка, до показа.
@@ -1337,30 +1432,14 @@ fn silent_microphone(app: &AppHandle, rt: &Arc<Runtime>, peak: f32, source: &str
              Конфиденциальность → Микрофон (переключатель включён — выключите и включите заново)."
         ),
     );
-    // Самолечение — один раз за запуск. Сборка подписана ad-hoc, и после
-    // обновления строка микрофона в TCC относится к прежней копии: macOS не
-    // переспрашивает, а молча отдаёт нули. Снять свою строку приложение
-    // может само (`tccutil reset` для пользовательских служб не требует
-    // прав), и следующее же нажатие вызовет системный запрос. Проверено
-    // живьём: сброс → запуск → диалог → «Разрешить» → authorized.
-    // Гарнитура в кейсе даст ложный сброс и один лишний диалог — цена
-    // приемлемая, лечение важнее.
     if !rt.asked_microphone.swap(true, Ordering::Relaxed) {
-        let reset = deliver::reset_tcc("Microphone");
         trace(
             rt,
             &format!(
-                "сброс строки микрофона в TCC: {}",
-                if reset { "ок" } else { "не удался" }
+                "Статус доступа к микрофону: {}",
+                deliver::microphone_status()
             ),
         );
-        if reset {
-            deliver::notify(
-                app,
-                "Нажмите триггер ещё раз",
-                "macOS переспросит про микрофон — нажмите «Разрешить».",
-            );
-        }
     }
 }
 
@@ -1486,16 +1565,84 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn right_option_is_never_replaced_on_access_denial() {
+        let key = crate::settings::Dictation::default().hotkey;
+        assert_eq!(key, "RightOption");
+        let refused = route_hotkey(&key, |trigger| {
+            assert_eq!(trigger, crate::modkey::Trigger::RightOption);
+            Err("access denied".into())
+        });
+        assert_eq!(refused, Err("access denied".into()));
+        assert_eq!(route_hotkey(&key, |_| Ok(())), Ok(None));
+        assert_eq!(
+            route_hotkey("Ctrl+Option+D", |_| panic!("explicit shortcut")),
+            Ok(Some("Ctrl+Option+D".into()))
+        );
+    }
+
     /// Прогоняет последовательность «(событие, время)» и отдаёт список действий.
     fn run(events: &[(Event, u64)]) -> (State, Vec<Action>) {
+        sequence(Activation::Auto, events)
+    }
+
+    fn sequence(mode: Activation, events: &[(Event, u64)]) -> (State, Vec<Action>) {
         let mut st = State::default();
         let mut acts = Vec::new();
         for (e, t) in events {
-            let (next, a) = step(st, *e, *t);
+            let (next, a) = step(st, *e, *t, mode);
             st = next;
             acts.push(a);
         }
         (st, acts)
+    }
+
+    #[test]
+    fn default_waits_for_a_second_press_regardless_of_first_press_length() {
+        for duration in [20, 350, 2300, 15_000] {
+            let (st, acts) = sequence(
+                Activation::default(),
+                &[
+                    (Event::Pressed, 0),
+                    (Event::Pressed, 15),
+                    (Event::Released, duration),
+                    (Event::Pressed, duration + 1000),
+                    (Event::Released, duration + 1070),
+                    (Event::TranscriptionDone, duration + 2000),
+                ],
+            );
+            assert_eq!(st, State::Idle);
+            assert_eq!(
+                acts,
+                [
+                    Action::StartRecording,
+                    Action::Nothing,
+                    Action::Nothing,
+                    Action::StopAndTranscribe,
+                    Action::Nothing,
+                    Action::Nothing
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn changing_mode_while_recording_only_affects_next_session() {
+        let (st, _) = step(State::Idle, Event::Pressed, 0, Activation::Toggle);
+        assert_eq!(
+            step(st, Event::Released, 1000, Activation::Hold),
+            (State::Toggled, Action::Nothing)
+        );
+    }
+
+    #[test]
+    fn hold_mode_finishes_even_on_short_release() {
+        let (_, acts) = sequence(
+            Activation::Hold,
+            &[(Event::Pressed, 0), (Event::Released, 100)],
+        );
+        assert_eq!(acts, [Action::StartRecording, Action::StopAndTranscribe]);
     }
 
     #[test]
@@ -1579,7 +1726,10 @@ mod tests {
         assert_eq!(acts[2], Action::Nothing);
         assert_eq!(
             st,
-            State::Holding { pressed_at_ms: 0 },
+            State::Holding {
+                pressed_at_ms: 0,
+                mode: Activation::Auto
+            },
             "время первого нажатия не сбрасывается"
         );
     }

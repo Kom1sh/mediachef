@@ -20,3 +20,4 @@ app/src-tauri/binaries/
 
 # артефакты браузерных проверок
 .playwright-mcp/
+.local-check/

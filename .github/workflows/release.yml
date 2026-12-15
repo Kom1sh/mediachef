@@ -142,9 +142,8 @@ jobs:
           if-no-files-found: error
       - uses: softprops/action-gh-release@v2
         with:
-          # rc-теги публикуются как pre-release: первый прогон нового workflow
-          # обкатывается на выбрасываемом релизе, не пугая пользователей.
-          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          # Keep latest on the previous stable release until all platforms are ready.
+          prerelease: true
           # Тело релиза пишет только эта job (как и loose NOTICE.md — один
           # писатель, без гонок). Файл версионируется вместе с тегом: что лежит
           # в docs/RELEASE_NOTES.md тегнутого коммита, то и есть ноты релиза.
@@ -238,9 +237,8 @@ jobs:
           if-no-files-found: error
       - uses: softprops/action-gh-release@v2
         with:
-          # rc-теги публикуются как pre-release: первый прогон нового workflow
-          # обкатывается на выбрасываемом релизе, не пугая пользователей.
-          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          # Keep latest on the previous stable release until all platforms are ready.
+          prerelease: true
           files: |
             target/release/bundle/deb/*.deb
             target/release/bundle/appimage/*.AppImage
@@ -316,7 +314,7 @@ jobs:
       # exactly like its macOS and Linux counterparts.
       - run: mkdir -p out && cp docs/КАК_ЗАПУСТИТЬ_WINDOWS.txt out/HOW_TO_RUN_windows.txt
         shell: bash
-      # Use only the three checked executables, excluding the uninstaller.
+      # Include the bundled examples with the three checked executables.
       - name: portable zip
         shell: pwsh
         run: |
@@ -325,6 +323,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           foreach ($n in 'mediachef', 'ffmpeg', 'ffprobe') {
             Copy-Item (Join-Path $env:RUNNER_TEMP "MediaChef-installed/$n.exe") $stage
+          }
+          foreach ($sample in 'aurora.mp4', 'aurora.mp3', 'aurora-fragment.mp4', 'DEMO.md') {
+            $installed = Join-Path $env:RUNNER_TEMP "MediaChef-installed/$sample"
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash "app/src-tauri/$sample").Hash) {
+              throw "Installed $sample differs from the bundled resource"
+            }
+            Copy-Item $installed $stage
           }
           Copy-Item docs/КАК_ЗАПУСТИТЬ_WINDOWS.txt "$stage/HOW_TO_RUN.txt"
           Copy-Item NOTICE.md $stage
@@ -337,9 +342,8 @@ jobs:
           if-no-files-found: error
       - uses: softprops/action-gh-release@v2
         with:
-          # rc-теги публикуются как pre-release: первый прогон нового workflow
-          # обкатывается на выбрасываемом релизе, не пугая пользователей.
-          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          # Keep latest on the previous stable release until all platforms are ready.
+          prerelease: true
           files: |
             target/release/bundle/nsis/*.exe
             out/*.zip
@@ -369,8 +373,35 @@ jobs:
         run: python3 scripts/make-latest-json.py
       - uses: softprops/action-gh-release@v2
         with:
-          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          prerelease: true
           files: latest.json
+      - name: Verify the uploaded packages and promote stable tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --json assets > release-assets.json
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          tag = os.environ["GITHUB_REF_NAME"]
+          manifest = json.loads(pathlib.Path("latest.json").read_text())
+          version = manifest["version"]
+          if not re.fullmatch("v" + re.escape(version) + r"(-rc[0-9]+)?", tag):
+              raise SystemExit(f"Tag {tag} does not match app version {version}")
+          files = {a["name"] for a in json.loads(pathlib.Path("release-assets.json").read_text())["assets"] if a["size"] > 0}
+          needed = {"latest.json", f"MediaChef-{version}-macos-arm64.zip", f"MediaChef-{version}-windows-x64.zip"}
+          for platform in manifest["platforms"].values():
+              if not platform["signature"]:
+                  raise SystemExit("Empty updater signature")
+              needed.add(platform["url"].rsplit("/", 1)[1])
+          if needed - files:
+              raise SystemExit(f"Missing files: {needed - files}")
+          for ext in (".dmg", ".deb", ".AppImage", ".exe"):
+              if not any(f.endswith(ext) for f in files):
+                  raise SystemExit(f"Missing {ext}")
+          PY
+          if [[ "$GITHUB_REF_NAME" != *-rc* ]]; then
+            gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest
+          fi
 
   telegram:
     needs: updater
