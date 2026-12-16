@@ -27,7 +27,7 @@ export const DOWNLOADS: readonly DownloadFile[] = [
   {
     os: "mac",
     href: `${REL}/MediaChef_${FACTS.version}_aarch64.dmg`,
-    size: "88 MB",
+    size: "89 MB",
     label: () => "macOS · DMG",
     note: (u) => u.nApple,
   },
