@@ -1,21 +1,15 @@
-**MediaChef 1.0**
+**MediaChef 1.0.1**
 
-Перетащите видео или аудио в окно и выберите «В текст». В режиме «Авто» MediaChef покажет подходящие действия для ваших файлов.
+- Если встреча начинается с долгой тишины, MediaChef определяет язык после паузы. Запись без звука и расшифровка из одних служебных меток больше не получают статус «Готово».
+- В SRT и WebVTT последняя реплика заканчивается в пределах записи или выбранного фрагмента. Если Whisper поместил последние слова за границу, они остаются в предыдущей реплике.
 
-- Выбирайте фрагмент на таймлайне, проверяйте его в плеере и сохраняйте текст, субтитры, звук или видео.
-- Открывайте отдельные файлы из группы, добавляйте новые во время обработки и повторяйте только пропущенные или неудачные задания.
-- Для диктовки нажмите горячую клавишу один раз для начала и ещё раз для остановки. Удержание можно выбрать в настройках. Esc отменяет диктовку.
-
-Уже скачанные модели и настройки сохраняются при обновлении с 0.8.8. На macOS для диктовки может потребоваться снова разрешить доступ к микрофону и включить MediaChef в разделе «Универсальный доступ».
+Чтобы исправить ранее созданный TXT или файл субтитров, откройте исходную запись и запустите обработку заново.
 
 ---
 
-**MediaChef 1.0**
+**MediaChef 1.0.1**
 
-Drop in a video or audio recording to transcribe it. Auto mode shows the actions that fit your files.
+- MediaChef now detects the language after a long silent opening. Silent recordings and transcripts containing only non-speech markers no longer appear as completed jobs.
+- SRT and WebVTT captions now end within the recording or selected clip. Words placed beyond the end by Whisper are kept in the preceding cue.
 
-- Select a clip on the timeline, preview it, then export text, subtitles, audio or video.
-- Work on individual files in a batch, add more while jobs are running and retry only skipped or failed jobs.
-- Press the dictation shortcut once to start and again to stop. Hold-to-talk is still available in settings. Press Esc to cancel.
-
-Updating from 0.8.8 keeps your downloaded models and settings. On macOS, you may need to grant MediaChef Accessibility and microphone permissions again for dictation.
+To correct an existing transcript or subtitle file, open the original recording and run the task again.

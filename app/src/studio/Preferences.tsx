@@ -33,7 +33,7 @@ export async function notifyDone(name: string, s: AppSettings) {
     if (!(await authorize())) return;
     const t = makeT(resolveLocale(s.language, await systemLocale()));
     sendNotification({
-      title: "MediaChef 1.0",
+      title: "MediaChef 1.0.1",
       body: t("notifyDone", { name }),
     });
   } catch {

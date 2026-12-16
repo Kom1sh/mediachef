@@ -10,6 +10,7 @@
 #[cfg(any(windows, feature = "embedded-whisper"))]
 mod embedded;
 mod intro;
+mod timing;
 
 use crate::locate::WhisperEngine;
 use crate::process::{run_streaming, CancelToken, Pipe};
@@ -483,6 +484,12 @@ pub fn run_whisper(
             format!("whisper produced no {} output", job.format.ext()),
             &tail,
         ));
+    }
+    // Bound cues only after the engine has put them back on the full timeline.
+    timing::constrain(&produced, &wav, job.format)
+        .map_err(|e| err(format!("subtitle timing: {e}"), &tail))?;
+    if cancel.is_cancelled() {
+        return Ok(Outcome::Cancelled);
     }
     // A run over a sine wave, a silent track or music-only audio ends exactly like
     // a good one: exit 0, a file at `out_prefix`, no words in it. Delivering that

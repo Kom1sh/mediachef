@@ -292,7 +292,7 @@ export default function Studio() {
           if (s.notifications && !document.hasFocus()) {
             void getCurrentWindow()
               .setTitle(
-                w("Готово ·") + " " + fileName(j.output) + " — MediaChef 1.0",
+                w("Готово ·") + " " + fileName(j.output) + " — MediaChef 1.0.1",
               )
               .catch(() => {});
             void notifyDone(fileName(j.output), s);
@@ -323,7 +323,7 @@ export default function Studio() {
     ];
     const focus = () => {
       void getCurrentWindow()
-        .setTitle("MediaChef 1.0")
+        .setTitle("MediaChef 1.0.1")
         .catch(() => {});
     };
     window.addEventListener("focus", focus);
@@ -656,7 +656,7 @@ export default function Studio() {
         </button>
       </div>
     );
-  if (!settings || !selected) return <div className="boot">MediaChef 1.0</div>;
+  if (!settings || !selected) return <div className="boot">MediaChef 1.0.1</div>;
   const s = settings,
     r = selected;
   const p: Params = params[op] || defaults(r);
