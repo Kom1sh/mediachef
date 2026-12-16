@@ -8,7 +8,7 @@ import Base from "./Base.astro";
 import Toc from "../components/Toc.astro";
 import Ctas from "../components/Ctas.astro";
 import Contact from "../components/Contact.astro";
-import { T, CATALOG, SITE, pathFor, type Locale, RECIPE_PAGES } from "../content";
+import { T, FACTS, authorName, CATALOG, SITE, pathFor, type Locale, RECIPE_PAGES } from "../content";
 import { SECTIONS } from "../recipes";
 import {
   organizationLd,
@@ -45,7 +45,7 @@ const typeName = (kind: string) =>
 
 const jsonLd = [
   organizationLd(),
-  softwareApplicationLd(locale, pageUrl),
+  softwareApplicationLd(locale),
   breadcrumbLd(
     { name: t.breadcrumbHome, url: SITE + homePath },
     { name: c.crumb, url: pageUrl },
@@ -86,22 +86,23 @@ const jsonLd = [
 
 <Base locale={locale} page="catalog" title={c.title} description={c.description} jsonLd={jsonLd}>
   <main id="main">
-    <div class="band band-hero">
-      <div class="wrap hero hero-catalog">
-        <div>
+    <section class="band band-hero" aria-labelledby="page-title">
+      <div class="wrap hero content hero-catalog">
+        <article class="intro">
           <p class="crumbs"><a href={homePath}>MediaChef</a> <span aria-hidden="true">/</span> {c.crumb}</p>
-          <h1>{c.h1}</h1>
+          <h1 id="page-title">{c.h1}</h1>
           <Toc label={t.tocLabel} items={tocItems} />
           <p class="sub">{c.lead}</p>
           <Ctas locale={locale} anchor />
-        </div>
+        </article>
       </div>
-    </div>
+    </section>
 
     {groups.map((g, i) => (
       <section id={g.id} class={`band${i % 2 ? " band-tint" : ""}`}>
         <div class="wrap">
           <h2>{g.label}</h2>
+          {i === 0 && <p class="engine-note">MediaChef {FACTS.version} · {t.footAuthor} {authorName(locale)}</p>}
           <ul class="cards" role="list">
             {g.recipes.map((r) => {
               const params = r.params(locale);

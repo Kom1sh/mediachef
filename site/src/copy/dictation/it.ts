@@ -47,8 +47,8 @@ export default {
       p: "Il microfono si apre solo per il tempo della dettatura, così il punto arancione nella barra dei menu si spegne appena hai finito. Tra una pressione e l'altra nessuno ascolta.",
     },
     {
-      h: "Il testo compare dove sta il cursore",
-      p: "Scritto direttamente nel campo attivo, senza toccare gli appunti. Se preferisci il contrario, che finisca negli appunti, è l'impostazione accanto.",
+      h: "Scegli dove inserire il testo",
+      p: "Scegli l’inserimento diretto per scrivere nel campo attivo. Con gli appunti incolla il testo manualmente.",
     },
   ],
 

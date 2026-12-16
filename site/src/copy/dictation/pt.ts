@@ -47,8 +47,8 @@ export default {
       p: "O microfone abre só enquanto você dita, então o ponto laranja na barra de menus apaga no instante em que você termina. Entre um toque e outro ninguém escuta.",
     },
     {
-      h: "O texto aparece onde está o cursor",
-      p: "Digitado direto no campo em foco, sem mexer na área de transferência. Se você preferir o contrário, que vá para a área de transferência, é a configuração ao lado.",
+      h: "Escolha o destino do texto",
+      p: "Escolha digitar para inserir o texto no campo ativo. Com a área de transferência, cole o texto manualmente.",
     },
   ],
 

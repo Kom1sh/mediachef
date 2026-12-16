@@ -176,8 +176,6 @@ export interface LandingCopy {
   outNote?: string;
   stepsTitle: string;
   steps: readonly { h: string; p: string }[];
-  shotAlt: string;
-  shotCaption: string;
   tableTitle: string;
   tableLead: string;
   tableHead: Row;

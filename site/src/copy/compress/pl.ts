@@ -51,9 +51,6 @@ export default {
       p: "Po zakończeniu sprawdź rozmiar pliku. Kolejka pokazuje ścieżkę wyniku. Domyślnie plik trafia obok oryginału. Tryb jakości zapisuje clip.compressed.mp4. Tryb rozmiaru zapisuje clip.small.mp4.",
     },
   ],
-  shotAlt:
-    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
-  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {

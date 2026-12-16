@@ -47,8 +47,8 @@ export default {
       p: "El micrófono se abre solo mientras dicta, así que el punto naranja de la barra de menús se apaga en cuanto termina. Entre pulsación y pulsación nadie escucha.",
     },
     {
-      h: "El texto aparece donde está el cursor",
-      p: "Se escribe directo en el campo con el foco, sin tocar el portapapeles. Si prefiere lo contrario, que vaya al portapapeles, es el ajuste de al lado.",
+      h: "Elige dónde insertar el texto",
+      p: "Elige escritura directa para insertar el texto en el campo activo. Con el portapapeles, pega el texto manualmente.",
     },
   ],
 

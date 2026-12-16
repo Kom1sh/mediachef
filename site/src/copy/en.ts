@@ -9,11 +9,11 @@ export const ui = {
     "Free open-source app for macOS, Windows and Linux: convert video and audio on your own computer and transcribe speech to text with Whisper. No uploads, no size limits, no subscription.",
   nav: { recipes: "Recipes", transcribe: "Transcription", privacy: "Offline", faq: "FAQ" },
   skipToContent: "Skip to content",
-  heroTitle1: "Any media into any.",
-  heroTitle2: "Speech into text.",
-  heroAccent: "All on your computer.",
+  heroTitle1: "Convert video and audio.",
+  heroTitle2: "Speech to text.",
+  heroAccent: "All offline.",
   heroSub:
-    "MediaChef is a free desktop app that turns FFmpeg and Whisper into recipe cards: convert video and audio, pull the sound out of a clip, transcribe a recording to text — offline, on your own machine, with nothing uploaded anywhere.",
+    "MediaChef is a free desktop app for trimming video, compressing it to a target size, extracting MP3s and creating transcripts and subtitles. FFmpeg is included. Download a Whisper model once for speech recognition. Your files stay on your computer.",
   trust: [
     `Version ${FACTS.version}`,
     `${FACTS.recipeCount} built-in recipes`,
@@ -216,7 +216,7 @@ export const landings = {
     h1: "Convert MP4 to MP3 — free, offline, on your computer",
     crumb: "MP4 to MP3",
     lead:
-      "Drop an MP4 with an audio track into MediaChef. Choose “Extract audio to MP3”, start at 192 kbps and click “Extract audio to MP3”. Open clip.audio.mp3 from the queue when it finishes. The original video is kept and the audio is processed on your computer.",
+      "To convert MP4 to MP3 offline, drop a video with sound into MediaChef and select MP3. Start with 128 kbps for speech or 192 kbps for music. Export clip.mp4 as clip.audio.mp3. The video stays intact.",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["How to convert MP4 to MP3", "Which bitrate to pick", "Why convert on your computer", "FAQ"],
     stepsTitle: "How to convert MP4 to MP3",
@@ -226,9 +226,6 @@ export const landings = {
       { h: "Pick “Extract audio to MP3”", p: "Start with 192 kbps. Try 128 kbps when the file size matters more, or 320 kbps for less compression. Keep the original for editing or archiving." },
       { h: "Click “Extract audio to MP3”", p: "Open clip.audio.mp3 from the queue when the job finishes. The queue shows the saved path." },
     ],
-    shotAlt:
-      "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
-    shotCaption: "Drop an MP4 into the window and choose MP3 in the sidebar.",
     tableTitle: "Which bitrate to pick",
     tableLead:
       "The recipe offers three bitrates. Sizes below are for one hour of audio — arithmetic from the bitrate, so a two-hour recording is simply double.",
@@ -272,7 +269,7 @@ export const landings = {
     h1: "Transcribe audio to text — offline, on your own computer",
     crumb: "Audio to text",
     lead:
-      "Download a Whisper model in “Models” once. Drop an audio or video file into MediaChef, choose “Transcribe audio to text” and click “Transcribe audio to text” for a plain TXT transcript. Choose the SRT, WebVTT or JSON recipe if you need timestamps. The recording is processed on your computer.",
+      "To transcribe audio to text offline, drop an M4A, MP3 or video file into MediaChef and select Text. Download a Whisper model once and export a plain TXT file. For timestamps choose SRT, WebVTT or JSON.",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["How to transcribe a recording", "Which Whisper model to pick", "Why transcribe on your computer", "FAQ"],
     outLabel: "Example TXT transcript",
@@ -286,9 +283,6 @@ export const landings = {
       { h: "Choose the output you need", p: "“Transcribe audio to text” for TXT, “Transcribe audio to SRT subtitles” or “Transcribe audio to WebVTT” for timed captions, “Transcribe audio to JSON with timings” for tooling." },
       { h: "Click “Transcribe audio to text”", p: "The queue shows each saved file. For a plain text result, open talk.transcript.txt. For separate timed subtitles, open the .srt or .vtt from that job." },
     ],
-    shotAlt:
-      "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
-    shotCaption: "Open Whisper models next to the queue. Download a model once to transcribe offline.",
     tableTitle: "Which Whisper model to pick",
     tableLead:
       "Start with small. Compare models on the same short excerpt if the first result is hard to read. The best choice depends on the recording and language.",

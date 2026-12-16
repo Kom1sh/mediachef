@@ -47,8 +47,8 @@ export default {
       p: "Le micro ne s'ouvre que le temps de la dictée, donc le point orange de la barre des menus s'éteint dès que vous avez fini. Entre deux appuis, personne n'écoute.",
     },
     {
-      h: "Le texte apparaît là où est le curseur",
-      p: "Écrit directement dans le champ actif, sans toucher au presse-papiers. Si vous préférez l'inverse, qu'il aille au presse-papiers, c'est le réglage voisin.",
+      h: "Choisir la destination du texte",
+      p: "Choisissez la saisie directe pour écrire dans le champ actif. En mode presse-papiers, collez le texte vous-même.",
     },
   ],
 

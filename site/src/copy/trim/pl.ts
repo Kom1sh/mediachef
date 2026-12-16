@@ -51,9 +51,6 @@ export default {
       p: "Po zakończeniu otwórz clip.trim.mp4. Kolejka pokazuje ścieżkę wyniku. Domyślnie plik trafia obok oryginału. Jeśli zależy Ci na dokładnym początku, sprawdź pierwsze sekundy.",
     },
   ],
-  shotAlt:
-    "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
-  shotCaption: "Przeciągnij plik do okna. Tryb automatyczny pokaże dostępne działania.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "Czy mogę przyciąć kilka filmów naraz?",
-      a: "Tak, ale wszystkie dostaną ten sam początek i koniec. Przeciągnij je wszystkie na blat, dodaj przepis, a kolejka przemieli je jeden po drugim.",
+      a: "Wybierz jeden plik w kolejce, aby ustawić początek i koniec. Tryb wsadowy przetwarza całe pliki.",
     },
     {
       q: "Czy działa bez internetu?",

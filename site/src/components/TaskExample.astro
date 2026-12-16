@@ -1,0 +1,33 @@
+---
+import { examples, exampleVersion, testedOn, type Task } from "../examples";
+import { taskShot } from "../shots";
+import { authorName, T, LINKS, type Locale } from "../content";
+interface Props { locale: Locale; task: Task; title: string }
+const { locale, task, title } = Astro.props;
+const shot = taskShot(task, locale);
+const example = examples[locale];
+const source = LINKS.github + "/tree/v" + exampleVersion + "/app/src-tauri";
+const date = new Intl.DateTimeFormat(locale, { year: "numeric", month:"long", day:"numeric", timeZone:"UTC" }).format(new Date(testedOn));
+---
+<div class="worked" data-example={task}>
+  <h3>{example.heading}</h3>
+  <p>{example[task]}</p>
+  <p class="proof-source">
+    MediaChef {exampleVersion} · macOS · <time datetime={testedOn}>{date}</time> · {T[locale].footAuthor} {authorName(locale)} · <a href={source}>GitHub</a>
+  </p>
+  <figure class="shot">
+    <picture>
+      <source srcset={shot.dark} media="(prefers-color-scheme: dark)" />
+      <img src={shot.light} width={shot.w} height={shot.h} alt={`MediaChef ${exampleVersion} · ${title}`} loading="lazy" decoding="async" />
+    </picture>
+  </figure>
+</div>
+<style>
+  .worked {margin-top: 40px;}
+  .worked h3 {font-size: 1.25rem; margin-bottom: 8px;}
+  .worked p {max-width: 76ch; line-height: 1.6; overflow-wrap: anywhere;}
+  .worked .proof-source {margin-top: 10px; font-size: .9rem; color: var(--ink-2);}
+  .proof-source a {color: var(--basil); text-decoration: underline; text-underline-offset: .15em;}
+  .worked .shot {margin-top: 20px;}
+  .worked img {display:block; width:100%;height:auto;}
+</style>

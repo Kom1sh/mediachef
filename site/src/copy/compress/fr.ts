@@ -51,9 +51,6 @@ export default {
       p: "Vérifiez la taille une fois le traitement terminé. La file indique l’emplacement du fichier. Par défaut, il est enregistré à côté de l’original. Le mode qualité crée clip.compressed.mp4. Le mode taille cible crée clip.small.mp4.",
     },
   ],
-  shotAlt:
-    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
-  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {

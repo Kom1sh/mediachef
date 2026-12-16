@@ -51,9 +51,6 @@ export default {
       p: "Prüfen Sie nach Abschluss die Dateigröße. Die Warteschlange zeigt den Speicherort. Standardmäßig liegt die Ausgabe neben dem Original. Die Qualitätsvorgabe erstellt clip.compressed.mp4. Die Zielgröße erstellt clip.small.mp4.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
-  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {

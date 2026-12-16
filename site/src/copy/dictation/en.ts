@@ -51,8 +51,8 @@ export default {
       p: "The microphone opens only while you are dictating, so the orange recording dot in the menu bar goes out the moment you stop. Nothing is listened to between presses.",
     },
     {
-      h: "The text appears where your cursor is",
-      p: "Typed straight into the focused field, without touching your clipboard. If you would rather it went to the clipboard instead, that is the other setting.",
+      h: "Choose where the text goes",
+      p: "Choose typing to enter text at the cursor. In clipboard mode, paste the text yourself.",
     },
   ],
 

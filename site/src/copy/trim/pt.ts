@@ -51,9 +51,6 @@ export default {
       p: "Quando terminar, abra clip.trim.mp4. A fila mostra onde o arquivo foi salvo. Por padrão, ele fica ao lado do original. Confira os primeiros segundos se o ponto inicial for importante.",
     },
   ],
-  shotAlt:
-    "Tela inicial do MediaChef 1.0 com área para vídeo e áudio, receitas e fila.",
-  shotCaption: "Arraste o arquivo para a janela. O modo automático mostra as ações compatíveis.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "Posso cortar vários vídeos de uma vez?",
-      a: "Sim, embora todos recebam o mesmo início e fim. Solte todos no tabuleiro, adicione a receita, e a fila fará um após o outro.",
+      a: "Selecione um arquivo na fila para definir início e fim. O modo em lote processa arquivos inteiros.",
     },
     {
       q: "Funciona sem internet?",

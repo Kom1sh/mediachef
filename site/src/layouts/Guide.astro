@@ -12,11 +12,12 @@ import Base from "./Base.astro";
 import Toc from "../components/Toc.astro";
 import Ctas from "../components/Ctas.astro";
 import Contact from "../components/Contact.astro";
-import Shot from "../components/Shot.astro";
+import TaskExample from "../components/TaskExample.astro";
+import { examples } from "../examples";
 import { T, SITE, pathFor, type Locale, type PageId } from "../content";
 import { lastModifiedFor } from "../facts";
 import { GUIDES, type GuideId } from "../guides";
-import { SHOTS } from "../shots";
+import { taskShot } from "../shots";
 import {
   organizationLd,
   softwareApplicationLd,
@@ -32,13 +33,14 @@ const { locale, guide, page } = Astro.props;
 const t = T[locale];
 const g = GUIDES[guide][locale];
 
+const screenshot = SITE + taskShot(guide, locale).light;
 const pageUrl = SITE + pathFor(page, locale);
 const homePath = pathFor("home", locale);
 const check = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
 const jsonLd = [
   organizationLd(),
-  softwareApplicationLd(locale, pageUrl),
+  softwareApplicationLd(locale, screenshot),
   breadcrumbLd(
     { name: t.breadcrumbHome, url: SITE + homePath },
     { name: g.crumb, url: pageUrl },
@@ -48,9 +50,9 @@ const jsonLd = [
     url: pageUrl,
     headline: g.h1,
     description: g.description,
-    body: guideBody(g),
+    body: guideBody(g) + "\n\n" + examples[locale][guide],
     dateModified: lastModifiedFor(page),
-    imageUrl: g.shotAlt && g.shotCaption ? SITE + SHOTS[locale].light : undefined,
+    imageUrl: screenshot,
   }),
   howToLd({ name: g.stepsTitle, description: g.description, url: pageUrl, steps: g.steps }),
   faqLd(g.faq),
@@ -96,7 +98,7 @@ const jsonLd = [
             </li>
           ))}
         </ol>
-        {g.shotAlt && g.shotCaption && <Shot locale={locale} alt={g.shotAlt} caption={g.shotCaption} />}
+        <TaskExample locale={locale} task={guide} title={g.crumb} />
       </div>
     </section>
 

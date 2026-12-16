@@ -22,6 +22,11 @@ for (const node of nodes) {
   const url=node.match(/<loc>(.*?)<\/loc>/)[1];
   const path=new URL(url).pathname;
   const html=await asset(path+"index.html");
+  assert.equal((html.match(/<h1[ >]/g)||[]).length,1,url);
+  assert(!html.includes('name="robots" content="noindex'),url);
+  for (const [,src] of html.matchAll(/(?:srcset|src)="(\/_astro\/[^"]+?\.(?:jpg|png))"/g)) {
+    assert((await readFile(new URL("../dist"+src, import.meta.url))).length>0,src);
+  }
   assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1,url);
   assert(html.includes('rel="canonical" href="'+url+'"'),url);
   const links=doc=>Object.fromEntries([...doc.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m=>[m[1],m[2]]));

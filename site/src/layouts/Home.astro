@@ -6,7 +6,7 @@ import Ctas from "../components/Ctas.astro";
 import Contact from "../components/Contact.astro";
 import AppWindow from "../components/AppWindow.astro";
 import Shot from "../components/Shot.astro";
-import { T, LANDINGS, LINKS, MODELS, SITE, AUTHOR, authorName, pathFor, type Locale, HOME_TILE_PAGES } from "../content";
+import { T, LANDINGS, LINKS, MODELS, SITE, FACTS, authorName, pathFor, type Locale, HOME_TILE_PAGES } from "../content";
 import { homeToc } from "../nav";
 import {
   organizationLd,
@@ -57,7 +57,7 @@ const linked = HOME_TILE_PAGES.flatMap((tile, i) =>
 
 const jsonLd = [
   organizationLd(),
-  softwareApplicationLd(locale, pageUrl),
+  softwareApplicationLd(locale),
   homePageLd({
     locale,
     url: pageUrl,
@@ -86,16 +86,16 @@ const sample = LANDINGS.transcribe[locale].outSample!
    <div class="band band-hero">
     <div class="wrap hero">
       <div>
-        <h1>{t.heroTitle1}<br />{t.heroTitle2}<span class="accent">{t.heroAccent}</span></h1>
-        <Toc label={t.tocLabel} items={homeToc(locale)} />
+        <h1>{t.heroTitle1}{" "}<br />{t.heroTitle2}{" "}<span class="accent">{t.heroAccent}</span></h1>
         <p class="sub">{t.heroSub}</p>
         <Ctas locale={locale} anchor />
         <ul class="trust">
           {t.trust.map((c) => <li class="chip">{c}</li>)}
         </ul>
+        <Toc label={t.tocLabel} items={homeToc(locale)} />
       </div>
 
-      <AppWindow locale={locale} />
+      <AppWindow locale={locale} editor />
     </div>
    </div>
 
@@ -112,6 +112,7 @@ const sample = LANDINGS.transcribe[locale].outSample!
           ))}
         </ol>
 
+        <p class="engine-note credit">MediaChef {FACTS.version} · {t.footAuthor} {authorName(locale)} · <a href={LINKS.github}>GitHub</a></p>
         <Shot locale={locale} alt={t.shotAlt} caption={t.shotCaption} />
       </div>
     </section>
@@ -239,9 +240,6 @@ const sample = LANDINGS.transcribe[locale].outSample!
         <div>
           <h2>{t.ossTitle}</h2>
           <p class="lead">{t.ossLead}</p>
-          {/* Второе место подписи — там, где страница рассказывает о самой
-              программе. Анкор тот же, что в подвале: имя, а не ключевая фраза. */}
-          <p class="oss-author">{t.footAuthor} <a rel="author" href={AUTHOR.url}>{authorName(locale)}</a></p>
           <div class="ctas">
             <a class="btn btn-ghost" href={LINKS.github}>GitHub →</a>
           </div>
@@ -287,3 +285,12 @@ const sample = LANDINGS.transcribe[locale].outSample!
     </section>
   </main>
 </Base>
+
+<style>
+  .credit { margin-top: 20px; }
+  .credit a { color: var(--basil); text-decoration: underline; }
+  .hero h1 {
+    font-size: clamp(1.85rem, 3.9vw, 2.85rem);
+    text-wrap: balance;
+  }
+</style>

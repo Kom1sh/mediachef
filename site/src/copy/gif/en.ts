@@ -15,7 +15,7 @@ export default {
   // Прямой ответ, первые сто слов страницы. Дальше — подробности, но человек,
   // пришедший за одним фактом, получает его здесь и может уйти.
   answer:
-    "Drop an MP4 or another supported video into MediaChef and choose “Video to GIF”. Start with 15 fps and a width of 480 px, then click “Video to GIF”. The queue shows where clip.video-to-gif.gif was saved. GIFs have no sound. If the file is too big, shorten the clip or lower the width.",
+    "To make a GIF from an MP4, open GIF in MediaChef and select a short clip on the timeline. Preview the loop at 480 px and 15 fps. Export clip.video-to-gif.gif without audio. For a smaller file, shorten the clip or reduce the width.",
 
   facts: [
     { k: "What you need", v: `MediaChef ${FACTS.version} — one download, FFmpeg is already inside` },
@@ -56,9 +56,6 @@ export default {
       p: "Open clip.video-to-gif.gif from the queue when the job finishes. The queue shows the saved path.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
-  shotCaption: "Drop a file into the window. Auto mode shows the actions available for that file.",
 
   tables: [
     {

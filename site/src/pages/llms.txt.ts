@@ -52,7 +52,14 @@ export const GET: APIRoute = () => {
     "",
     `Version ${FACTS.version}. Free and open source under ${FACTS.license}. `
       + `Bundles FFmpeg ${FACTS.ffmpeg} and whisper.cpp ${FACTS.whisper}, so it runs with no network access `
-      + `and no file-size limit. ${FACTS.recipeCount} built-in recipes for macOS, Windows and Linux.`,
+      + `after the model download. Available disk space and memory limit the files you can process. ${FACTS.recipeCount} built-in recipes for macOS, Windows and Linux.`,
+    "",
+    "## Choosing a workflow",
+    "",
+    `- [Transcribe an existing recording](${SITE + pathFor("transcribe", L)}): download a Whisper model once. Use TXT for plain text and SRT, WebVTT or JSON for timing. The app detects language after a long muted introduction.`,
+    `- [Dictate into a text field](${SITE + pathFor("dictation", L)}): press the shortcut before and after speaking. The record button transcribes in the app. For direct input choose typing and grant the necessary system permissions.`,
+    `- [Create subtitles](${SITE + pathFor("srt", L)}): select the entire video for original timing. Clip exports start their clock at the selected boundary.`,
+    `- [Trim without re-encoding](${SITE + pathFor("trim", L)}): cuts can start at a previous keyframe. Check the first frames if precision matters.`,
     "",
     "## Pages",
     "",
@@ -69,8 +76,7 @@ export const GET: APIRoute = () => {
     "## Translations",
     "",
     `Every page exists in ${LOCALES.length} languages (${LOCALES.join(", ")}), `
-      + "linked to each other with hreflang. Swap the language code in the path; "
-      + "the slug is translated too, so the full list lives in sitemap.xml.",
+      + "linked with hreflang. Slugs are translated. Use the exact URLs in sitemap.xml.",
     "",
     "## Notes",
     "",

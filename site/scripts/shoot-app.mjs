@@ -21,7 +21,8 @@
  * Запуск:  npm run shots     (сначала соберите фронтенд: cd ../app && npm run build)
  */
 import { createServer } from "node:http";
-import { readFile, readdir } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { readFile, readdir, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,6 +48,50 @@ if (!existsSync(join(APP_DIST, "index.html"))) {
   process.exit(1);
 }
 
+// --tasks opens the built 1.0 workspace and its bundled example. The IPC
+// responses below are limited to that local sample. No personal files or devices.
+const tasks = process.argv.includes("--tasks");
+const sample = join(here, "../../app/src-tauri/aurora.mp4");
+const tools = join(here,"../../target/release");
+const bin = tool => process.env[tool.toUpperCase()] || (existsSync(join(tools,tool)) ? join(tools,tool) : tool);
+let media, preview, info;
+if (tasks) {
+  await mkdir(join(OUT, "tasks"), { recursive: true });
+  media = await readFile(sample);
+  const raw = JSON.parse(execFileSync(bin("ffprobe"), ["-v","error","-show_streams","-show_format","-of","json",sample]));
+  info = { media_type:"video", duration_s:Number(raw.format.duration),size_bytes:media.length,raw };
+  const still = (args,codec) => execFileSync(bin("ffmpeg"),["-nostdin","-v","error","-i",sample,...args,"-frames:v","1","-c:v",codec,"-f","image2pipe","pipe:1"],{maxBuffer:8*1024*1024});
+  preview = {
+    frames: "data:image/jpeg;base64,"+still(["-an","-vf","fps=0.96:round=up,scale=144:80:force_original_aspect_ratio=increase,crop=144:80,setsar=1,tile=24x1:nb_frames=24","-q:v","3"],"mjpeg").toString("base64"),
+    wave: "data:image/png;base64,"+still(["-vn","-filter_complex","aformat=channel_layouts=mono,aresample=2000,showwavespic=s=1600x100:colors=0x70d6ac:scale=sqrt"],"png").toString("base64"),
+    source: "/aurora.mp4",
+  };
+}
+async function shootTasks(page, locale, theme) {
+  const shot = async name => {
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    const issues = await page.evaluate(()=>[...document.querySelectorAll("header,nav,nav button,#go,#edit,.precision,#options,#voice,.record, #output")].filter(el=>el.scrollWidth>el.clientWidth+3 || el.getBoundingClientRect().bottom>innerHeight+1).map(el=>el.id||el.className||el.textContent.slice(0,24)));
+    if(issues.length) console.warn("overflow",locale,name,issues);
+    await page.mouse.move(1,1);
+    await page.screenshot({path:join(OUT,"tasks",name+"-"+locale+"-"+theme+".jpg"),quality:90,type:"jpeg"});
+    made++;
+  };
+  await page.locator("#example").click();
+  await page.waitForFunction(()=> document.querySelector("video")?.readyState>=2 && document.querySelector("#film")?.style.backgroundImage.includes("url") && document.querySelector("#audio")?.style.backgroundImage.includes("url"));
+  for (const [task,op] of Object.entries({transcribe:"video-to-text",srt:"video-subtitles-srt",compress:"compress-video-size",mp3:"extract-audio-mp3",trim:"trim-lossless",gif:"video-to-gif",dictation:"voice"})) {
+    await page.locator('[data-task="'+op+'"]').click();
+    if(task==="dictation") await page.waitForSelector("#listen");
+    else {
+      await page.waitForSelector("#go");
+      await page.waitForFunction(()=>{const v=document.querySelector("video");return v?.readyState>=2&&!v.seeking&&v.currentTime>0});
+    }
+    await shot(task);
+  }
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -62,6 +107,13 @@ const MIME = {
 // уезжает в поставку, без подстановок и оверлеев режима разработки.
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (tasks && path === "/aurora.mp4") {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+    const start = range ? Number(range[1]) : 0;
+    const end = range?.[2] ? Math.min(Number(range[2]),media.length-1) : media.length-1;
+    res.writeHead(range?206:200, {"content-type":"video/mp4","accept-ranges":"bytes","content-length":end-start+1,...(range?{"content-range":"bytes "+start+"-"+end+"/"+media.length}:{})});
+    res.end(media.subarray(start,end+1));return;
+  }
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^(\.\.[/\\])+/, "");
   const file = join(APP_DIST, rel);
   try {
@@ -92,7 +144,11 @@ function tauriStub(locale, theme, version) {
     const CANNED = {
       "recipes": ${JSON.stringify(recipes)},
       "jobs": [],
-      "models_list": [],
+      "models_list": [{id:"small",installed:true,approx_bytes:488000000},{id:"tiny",installed:true,approx_bytes:78000000}],
+      "probe_file": ${JSON.stringify(info??null)},
+      "studio_example": "aurora.mp4",
+      "dictation_status": {active_key:"RightOption",accessibility:true,microphone:"authorized",log_path:"dictation.log"},
+      "dictation_input_devices": [],
       "settings_get": {
         language: ${JSON.stringify(locale)},
         theme: ${JSON.stringify(theme)},
@@ -100,14 +156,17 @@ function tauriStub(locale, theme, version) {
         output_dir: null,
         notifications: true,
         ffmpeg_workers: 1,
+        dictation:{enabled:true,hotkey:"RightOption",activation:"toggle",input_device:"",model:"small",preview_model:"tiny",language:"",delivery:"clipboard",dictionary:""},
       },
       "system_locale": ${JSON.stringify(locale)},
       "platform_info": "macos aarch64",
       "plugin:app|version": ${JSON.stringify(version)},
       "plugin:updater|check": null,
     };
+    const previews = ${JSON.stringify(preview||{})};
+    window.__TAURI_EVENT_PLUGIN_INTERNALS__ = {unregisterListener:()=>{}};
     window.__TAURI_INTERNALS__ = {
-      invoke: (cmd) => Promise.resolve(cmd in CANNED ? CANNED[cmd] : null),
+      invoke: (cmd,args) => Promise.resolve(cmd === "studio_preview" ? previews[args.kind] : cmd in CANNED ? CANNED[cmd] : null),
       transformCallback: (cb) => { const id = Math.random(); window[id] = cb; return id; },
       unregisterCallback: () => {},
       convertFileSrc: (p) => p,
@@ -136,7 +195,7 @@ try {
     for (const theme of THEMES) {
       const context = await browser.newContext({
         viewport: { width: WIDTH, height: HEIGHT },
-        deviceScaleFactor: SCALE,
+        deviceScaleFactor: tasks ? 1 : SCALE,
         colorScheme: theme,
       });
       await context.addInitScript(tauriStub(locale, theme, version));
@@ -155,6 +214,11 @@ try {
         null,
         { timeout: 15000 },
       );
+      if (tasks) {
+        await shootTasks(page, locale, theme);
+        await context.close();
+        continue;
+      }
       const out = join(OUT, `app-main-${locale}-${theme}.png`);
       await page.screenshot({ path: out });
       const lang = await page.evaluate(() => document.documentElement.lang);
