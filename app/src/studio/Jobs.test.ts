@@ -35,6 +35,7 @@ describe("Studio queue", () => {
         "the file is already 4.4 MB — within the 10 MB target, there is nothing to compress",
       ),
     ).toContain("10 МБ");
+    expect(problemText("No speech detected in the file.")).toContain("Речь");
     expect(problemText("no_speech: nothing recognisable")).toContain("Речь");
   });
   it.each(LOCALES)("localizes the new workspace in %s", (locale) => {

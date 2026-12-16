@@ -155,14 +155,21 @@ def announce():
 
     statuses = f"{repo}/statuses/{sha}"
     github(statuses, {"context": context, "state": "pending", "description": "Sending the Telegram post"})
-    text = (
-        "MediaChef 1.0 is out. Drop in a recording and choose a task in Auto mode. "
-        "Transcribe audio or video, select a clip on the timeline, and retry just the files that need it.\n\n"
-        f"Download for macOS, Windows or Linux:\n{release['html_url']}"
-    ) if tag == "v1.0.0" else (
-        f"MediaChef {tag} is out.\n\n"
-        f"Download for macOS, Windows or Linux and see what changed:\n{release['html_url']}"
-    )
+    summaries = {
+        "v1.0.0": (
+            "Drop in a recording and choose a task in Auto mode. "
+            "Transcribe audio or video, select a clip on the timeline, and retry just the files that need it."
+        ),
+        "v1.0.1": (
+            "MediaChef now detects the language after a long silent opening. "
+            "SRT and WebVTT subtitles stay within the recording or selected clip. "
+            "Open the original file and run the task again to regenerate an earlier result."
+        ),
+    }
+    text = f"MediaChef {tag[1:]} is out.\n\n"
+    if tag in summaries:
+        text += summaries[tag] + "\n\n"
+    text += f"Download for macOS, Windows or Linux:\n{release['html_url']}"
     try:
         message_url = send_message(token, text)
     except DeliveryError as error:

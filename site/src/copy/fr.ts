@@ -100,7 +100,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "conversion · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "reconnaissance vocale · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~88 Mo · installeur ~104 Mo · AppImage ~204 Mo · deb ~141 Mo" },
+    { k: "macOS · Windows · Linux", v: "dmg ~89 Mo · installeur ~104 Mo · AppImage ~204 Mo · deb ~141 Mo" },
   ],
   ossNotice: "Versions et licences exactes de tout ce qui est embarqué — NOTICE.md",
   faqTitle: "Questions fréquentes",

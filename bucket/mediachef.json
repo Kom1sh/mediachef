@@ -1,12 +1,12 @@
 {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Convert video and audio and transcribe speech to text on your own computer",
     "homepage": "https://mediachef.app/",
     "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Kom1sh/mediachef/releases/download/v1.0.0/MediaChef-1.0.0-windows-x64.zip",
-            "hash": "4e82e760a1ea2d10cefafa0d1e57d9ec954cde4a792fd26b3e01ec4124ac8471"
+            "url": "https://github.com/Kom1sh/mediachef/releases/download/v1.0.1/MediaChef-1.0.1-windows-x64.zip",
+            "hash": "0aa276c7cf2ca4ff2c964bc1488aba32d11383ad9f8d0c65394804ac4aafd2b3"
         }
     },
     "bin": "mediachef.exe",
