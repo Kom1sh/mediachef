@@ -1,10 +1,8 @@
 // Cloudflare Pages, advanced mode: этот файл копируется в dist/ и Pages
 // запускает его вместо статической раздачи «как есть».
 //
-// Три задачи:
-//  1. Корень «/» отдаёт 302 на /en/ или /ru/ по Accept-Language браузера.
-//     302, а не 301: ответ зависит от заголовка, поэтому кешировать его нельзя
-//     (отсюда Vary + no-store). Бот без Accept-Language уезжает на /en/.
+//  1. Корень всегда ведёт на /en/. Язык можно сменить на любой странице.
+//     Только основной домен Pages переезжает на mediachef.app, превью остаются доступны.
 //  2. Заголовки безопасности и кеширования навешиваются здесь же: в advanced
 //     mode файл _headers может не применяться, а терять их не хочется.
 //     public/_headers оставлен как дубль для обычного режима — значения те же.
@@ -34,11 +32,8 @@ const SECURITY = {
 // Статусы, у которых тела быть не может: такой ответ переупаковывать нельзя.
 const NULL_BODY = new Set([101, 204, 205, 304]);
 
-// Языки сайта. Список продублирован здесь намеренно: _worker.js едет в dist
-// как есть и ничего не импортирует. Добавили локаль в content.ts — допишите
-// сюда, иначе корень будет отправлять её носителей на английский.
-// Порядок = приоритет при равном качестве совпадения.
-const SUPPORTED = ["en", "ru", "es", "pt", "fr", "de", "pl", "it", "ar", "zh"];
+const PRIMARY_ORIGIN = "https://mediachef.app";
+const PAGES_HOST = "mediachef.pages.dev";
 const DEFAULT_LOCALE = "en";
 
 // Слаги страницы обратной связи по локалям и подписи страницы «спасибо».
@@ -61,12 +56,12 @@ const FEEDBACK = {
 /**
  * Карточка ссылки в теле ответа-редиректа с корня.
  *
- * Зачем тело у 302. Голый домен отдаёт редирект без содержимого, а часть
+ * Зачем тело у 301. Голый домен отдаёт редирект без содержимого, а часть
  * клиентов, строящих превью ссылки, по редиректу не ходит — и получает пустую
  * карточку. Телеграм и Twitter редирект проходят (проверено по журналу),
  * старые WhatsApp и VK — нет.
  *
- * 302 с телом — законный ответ HTTP: браузер уходит по `Location` и тела не
+ * 301 с телом — законный ответ HTTP: браузер уходит по `Location` и тела не
  * видит вовсе, а такой клиент читает теги. Подмены здесь нет — всем отдаётся
  * одно и то же, независимо от User-Agent.
  *
@@ -253,34 +248,6 @@ function thanksPage(t, locale) {
   });
 }
 
-/**
- * Какой язык просит браузер. Смотрим не «есть ли ru где-нибудь в строке», а
- * весь список по убыванию q: у `en-GB,ru;q=0.7` человек всё-таки просит
- * английский. Совпадение по основному субтегу, поэтому pt-BR уходит на pt,
- * а zh-Hans — на zh. Пустой или битый заголовок (боты) — язык по умолчанию.
- */
-function pickLocale(header) {
-  if (!header) return DEFAULT_LOCALE;
-  const wanted = header
-    .split(",")
-    .map((part, index) => {
-      const [tag, ...params] = part.trim().split(";");
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
-      const weight = q ? Number.parseFloat(q.slice(2)) : 1;
-      return { tag: tag.trim().toLowerCase(), q: Number.isFinite(weight) ? weight : 0, index };
-    })
-    .filter((lang) => lang.tag && lang.q > 0)
-    .sort((a, b) => b.q - a.q || a.index - b.index);
-
-  for (const lang of wanted) {
-    if (lang.tag === "*") return DEFAULT_LOCALE;
-    const primary = lang.tag.split("-")[0];
-    const hit = SUPPORTED.find((l) => l === primary);
-    if (hit) return hit;
-  }
-  return DEFAULT_LOCALE;
-}
-
 // Известные роботы: [подстрока User-Agent в нижнем регистре, имя для журнала].
 // Порядок значим — первое совпадение выигрывает, поэтому частные случаи стоят
 // раньше общих: «claudebot» до «claude», «bingbot» до «bing», «googlebot» до
@@ -443,7 +410,11 @@ const MARKDOWN_TYPE = "text/markdown; charset=utf-8";
 
 // HTML-адрес страницы для её markdown-версии: canonical, чтобы поисковик не
 // завёл копию страницы в индексе, а модель цитировала обычный адрес.
-const canonicalFor = (url, pagePath) => `<${new URL(pagePath, url).href}>; rel="canonical"`;
+const canonicalFor = (pagePath) => {
+  const canonical = new URL(PRIMARY_ORIGIN);
+  canonical.pathname = pagePath;
+  return `<${canonical.href}>; rel="canonical"`;
+};
 
 function cacheControlFor(pathname) {
   // Файлы из /_astro/ — с хешем в имени, живут вечно.
@@ -484,6 +455,29 @@ export default {
       );
     } : null;
 
+    // Build the location by assigning the pathname and query separately.
+    // Even a path beginning with // must never change the destination host.
+    const root = url.pathname === "/" || url.pathname === "/index.md";
+    const pages = url.hostname === PAGES_HOST;
+    if ((request.method === "GET" || request.method === "HEAD") && (pages || root)) {
+      const target = new URL(pages ? PRIMARY_ORIGIN : url.origin);
+      target.pathname = root
+        ? (url.pathname === "/" ? "/en/" : "/en/index.md")
+        : url.pathname;
+      target.search = url.search;
+      record?.(301, null);
+      const html = request.method === "GET" && url.pathname === "/";
+      return new Response(html ? redirectCard(PRIMARY_ORIGIN + "/en/") : null, {
+        status: 301,
+        headers: {
+          location: target.href,
+          "cache-control": "public, max-age=3600",
+          ...(html ? { "content-type": "text/html; charset=utf-8" } : {}),
+          ...SECURITY,
+        },
+      });
+    }
+
     // Форма обратной связи. Только POST: обычный переход по этому адресу
     // отдаёт статическую страницу, как и любая другая.
     if (request.method === "POST") {
@@ -508,41 +502,6 @@ export default {
       });
     }
 
-    if (url.pathname === "/") {
-      const locale = pickLocale(request.headers.get("accept-language"));
-      const target = new URL(`/${locale}/` + url.search, url);
-      // Редирект тоже в журнал: по нему видно, что робот пришёл на корень —
-      // и на какой язык его увело.
-      record?.(302, null);
-      const href = target.toString();
-      // Тело — только для тех, кто не пойдёт по `Location`: см. redirectCard.
-      return new Response(redirectCard(href), {
-        status: 302,
-        headers: {
-          location: href,
-          vary: "accept-language",
-          "cache-control": "no-store",
-          "content-type": "text/html; charset=utf-8",
-          ...SECURITY,
-        },
-      });
-    }
-
-    // Markdown-версия главной: у корня своей страницы нет, он раздаёт языки.
-    if (url.pathname === "/index.md") {
-      const locale = pickLocale(request.headers.get("accept-language"));
-      record?.(302, null);
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: new URL(`/${locale}/index.md`, url).toString(),
-          vary: "accept-language",
-          "cache-control": "no-store",
-          ...SECURITY,
-        },
-      });
-    }
-
     // Тот же адрес страницы, но агенту, который попросил markdown. Нет файла —
     // молча отдаём HTML, как всем: просьба не обязывает сервер.
     const isPage = url.pathname.endsWith("/");
@@ -554,7 +513,7 @@ export default {
           headers: {
             "content-type": MARKDOWN_TYPE,
             vary: "accept",
-            link: canonicalFor(url, url.pathname),
+            link: canonicalFor(url.pathname),
             ...SECURITY,
           },
         });
@@ -603,7 +562,7 @@ export default {
     // у части клиентов превращается в кракозябры.
     if (out.ok && url.pathname.endsWith("/index.md")) {
       out.headers.set("content-type", MARKDOWN_TYPE);
-      out.headers.set("link", canonicalFor(url, url.pathname.slice(0, -"index.md".length)));
+      out.headers.set("link", canonicalFor(url.pathname.slice(0, -"index.md".length)));
     }
     // После правки заголовков: в журнал уезжает то, что реально ушло роботу,
     // включая итоговый Content-Type.

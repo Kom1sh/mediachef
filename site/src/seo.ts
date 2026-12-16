@@ -33,7 +33,7 @@ export function organizationLd() {
     "@type": "Organization",
     "@id": ORG_ID,
     name: "MediaChef",
-    url: `${SITE}/`,
+    url: `${SITE}/en/`,
     logo: {
       "@type": "ImageObject",
       url: `${SITE}/logo.png`,
@@ -48,7 +48,7 @@ export function organizationLd() {
       "@type": "ContactPoint",
       contactType: "customer support",
       email: FEEDBACK_EMAIL,
-      url: `${SITE}/`,
+      url: `${SITE}/en/`,
       // Все десять языков сайта, а не только два. Прежде здесь стояло
       // `["en", "ru"]` с оговоркой «обещать поддержку на арабском мы не можем»,
       // и это устарело: письмо на любом языке мы принимаем и отвечаем через
@@ -122,7 +122,7 @@ function websiteNode() {
     "@type": "WebSite",
     "@id": `${SITE}/#website`,
     name: "MediaChef",
-    url: `${SITE}/`,
+    url: `${SITE}/en/`,
     inLanguage: [...LOCALES],
     author: { "@id": AUTHOR.id },
     publisher: { "@id": ORG_ID },

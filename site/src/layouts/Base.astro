@@ -31,9 +31,8 @@ const canonical = SITE + pathFor(page, locale);
 // Взаимные hreflang по всем локалям: страница знает про все свои переводы,
 // иначе Google не сшивает их в одну группу.
 const alternates = LOCALES.map((l) => ({ l, href: SITE + pathFor(page, l) }));
-// Корень редиректит только главную, поэтому x-default для главной — сам корень,
-// а для посадочных — их англоязычная версия.
-const xDefault = page === "home" ? `${SITE}/` : SITE + pathFor(page, "en");
+// The fallback must resolve without a redirect, including on the home page.
+const xDefault = SITE + pathFor(page, "en");
 
 const homePath = pathFor("home", locale);
 ---
