@@ -44,13 +44,20 @@ pub(super) fn transcribe(
     output: &Path,
     cancel: &CancelToken,
     mut on_progress: &mut dyn FnMut(f32),
+    start_ms: u32,
 ) -> Result<()> {
     let mut reader = hound::WavReader::open(wav)?;
     let spec = reader.spec();
     if spec.channels != 1 || spec.sample_rate != 16_000 || spec.bits_per_sample != 16 {
         return Err("expected mono 16 kHz PCM16 audio".into());
     }
-    let count = i32::try_from(reader.len())?;
+    // Use the same non-silent start as the CLI's language probe. Keep the
+    // original timeline when exporting captions and JSON below.
+    let skipped = start_ms * 16;
+    if skipped > 0 {
+        reader.seek(skipped)?;
+    }
+    let count = i32::try_from(reader.len() - skipped)?;
     if count == 0 {
         return Err("empty audio track".into());
     }
@@ -109,7 +116,7 @@ pub(super) fn transcribe(
     if status != 0 {
         return Err(format!("speech recognition failed (code {status})").into());
     }
-    write_output(&ctx, job, output)
+    write_output(&ctx, job, output, i64::from(start_ms))
 }
 
 fn timestamp(ms: i64, separator: char) -> String {
@@ -122,7 +129,7 @@ fn timestamp(ms: i64, separator: char) -> String {
     )
 }
 
-fn write_output(context: &Context, job: &WhisperJob, output: &Path) -> Result<()> {
+fn write_output(context: &Context, job: &WhisperJob, output: &Path, offset_ms: i64) -> Result<()> {
     let mut file = BufWriter::new(std::fs::File::create(output)?);
     let ctx = context.0.as_ptr();
     let mut segments = Vec::new();
@@ -137,8 +144,8 @@ fn write_output(context: &Context, job: &WhisperJob, output: &Path) -> Result<()
                 return Err("missing segment text".into());
             }
             (
-                sys::whisper_full_get_segment_t0(ctx, index) * 10,
-                sys::whisper_full_get_segment_t1(ctx, index) * 10,
+                sys::whisper_full_get_segment_t0(ctx, index) * 10 + offset_ms,
+                sys::whisper_full_get_segment_t1(ctx, index) * 10 + offset_ms,
                 CStr::from_ptr(text).to_string_lossy(),
             )
         };

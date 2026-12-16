@@ -18,7 +18,11 @@ export function problemText(
 ) {
   const size = error.match(/already ([\d.]+) MB .*within the ([\d.]+) MB/);
   if (size) return w("Уже подходит по размеру (") + size[2] + " " + w("МБ).");
-  if (error.includes("no_speech:")) return w("Речь в файле не обнаружена");
+  if (
+    error.startsWith("no_speech:") ||
+    error === "No speech detected in the file."
+  )
+    return w("Речь в файле не обнаружена");
   if (error.includes("too small for"))
     return w("Слишком маленький размер. Увеличьте лимит в МБ.");
   return error;

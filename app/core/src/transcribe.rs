@@ -9,6 +9,7 @@
 
 #[cfg(any(windows, feature = "embedded-whisper"))]
 mod embedded;
+mod intro;
 
 use crate::locate::WhisperEngine;
 use crate::process::{run_streaming, CancelToken, Pipe};
@@ -267,7 +268,10 @@ fn line_has_words(line: &str, format: WhisperFormat) -> bool {
             return false;
         }
     }
-    !without_markers(line).trim().is_empty()
+    // Whisper may prefix annotations with a speaker change, e.g. >> [FOREIGN].
+    without_markers(line)
+        .chars()
+        .any(|c| !c.is_whitespace() && c != '>')
 }
 
 /// True when the transcript at `path` has no words in it — whisper's way of
@@ -334,7 +338,7 @@ fn json_has_no_speech(path: &Path) -> bool {
     };
     // `all` over an empty array is the sine case: no segments, nothing heard.
     segments.iter().all(|s| match s.get("text") {
-        Some(serde_json::Value::String(t)) => without_markers(t).trim().is_empty(),
+        Some(serde_json::Value::String(t)) => !line_has_words(t, WhisperFormat::Json),
         _ => false,
     })
 }
@@ -392,6 +396,14 @@ pub fn run_whisper(
         return Err(err("audio preparation failed (ffmpeg)", &prep_tail));
     }
     on_progress(10.0);
+    let offset = match intro::inspect(&wav, cancel) {
+        intro::Intro::Silent => return Err(err(NO_SPEECH, &[])),
+        intro::Intro::Full => None,
+        intro::Intro::Skip(ms) => Some(ms),
+    };
+    if cancel.is_cancelled() {
+        return Ok(Outcome::Cancelled);
+    }
 
     // Both engines stage identical formats and share validation and delivery.
     let out_prefix = tmp.path().join("result");
@@ -401,14 +413,32 @@ pub fn run_whisper(
     match whisper {
         #[cfg(any(windows, feature = "embedded-whisper"))]
         WhisperEngine::Embedded => {
-            let result = embedded::transcribe(job, &wav, &produced, cancel, &mut progress);
+            let result = embedded::transcribe(
+                job,
+                &wav,
+                &produced,
+                cancel,
+                &mut progress,
+                offset.unwrap_or_default(),
+            );
             if cancel.is_cancelled() {
                 return Ok(Outcome::Cancelled);
             }
             result.map_err(|e| err(format!("whisper: {e}"), &[]))?;
         }
         WhisperEngine::Cli(bin) => {
-            let argv = whisper_argv(job, &wav, &out_prefix);
+            let mut selected = job.clone();
+            let start = offset.and_then(|ms| {
+                selected.language = intro::language(bin, job, &wav, ms, cancel)?;
+                Some(ms)
+            });
+            if cancel.is_cancelled() {
+                return Ok(Outcome::Cancelled);
+            }
+            let mut argv = whisper_argv(&selected, &wav, &out_prefix);
+            if let Some(ms) = start {
+                argv.extend(["--offset-t".into(), ms.to_string()]);
+            }
             let exit = run_streaming(bin, &argv, cancel, |pipe, line| {
                 if let Some(p) = parse_whisper_progress(line) {
                     progress(p);
@@ -933,6 +963,26 @@ mod tests {
     /// The marker stripper on its own, where the awkward inputs are cheap to state.
     /// It runs on every line of every transcript the app produces, so it must not
     /// rewrite prose — and an unclosed bracket must not eat the words before it.
+    #[test]
+    fn speaker_prefix_is_not_speech_in_any_format() {
+        let temp = tempfile::tempdir().unwrap();
+        let body = " [BLANK_AUDIO]\n".repeat(3) + &" >> [FOREIGN]\n".repeat(123);
+        assert!(is_empty_transcript(
+            &file(temp.path(), "meeting.txt", body.as_bytes()),
+            WhisperFormat::Txt
+        ));
+        for format in [WhisperFormat::Srt, WhisperFormat::Vtt, WhisperFormat::Txt] {
+            assert!(!line_has_words(" >> [FOREIGN]", format));
+            assert!(!line_has_words(">> [BLANK_AUDIO] >> [MUSIC]", format));
+            assert!(line_has_words(" >> [FOREIGN] Добрый день.", format));
+        }
+        let doc = br#"{"transcription":[{"text":" >> [FOREIGN]"}]}"#;
+        assert!(is_empty_transcript(
+            &file(temp.path(), "meeting.json", doc),
+            WhisperFormat::Json
+        ));
+    }
+
     #[test]
     fn without_markers_takes_only_shouty_brackets() {
         assert_eq!(without_markers(" [BLANK_AUDIO]").trim(), "");
