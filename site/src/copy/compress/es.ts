@@ -51,9 +51,6 @@ export default {
       p: "Comprueba el tamaño del archivo al terminar. La cola muestra dónde se ha guardado el archivo. Por defecto queda junto al original. El modo de calidad crea clip.compressed.mp4. El modo de tamaño crea clip.small.mp4.",
     },
   ],
-  shotAlt:
-    "Pantalla principal de MediaChef 1.0 con zona de vídeo y audio, recetas y cola.",
-  shotCaption: "Arrastra un archivo a la ventana. El modo automático muestra las acciones compatibles.",
 
   tables: [
     {

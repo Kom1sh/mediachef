@@ -56,15 +56,10 @@ export const FACTS = {
   license: "GPL-3.0",
 };
 
-// Дата правки этих гайдов во всех локалях. Остальные страницы используют дату версии сайта.
 const PAGE_UPDATED: Partial<Record<string, string>> = {
-  compress: "2026-11-27",
-  trim: "2026-11-27",
-  gif: "2026-11-27",
-  srt: "2026-11-27",
-  dictation: "2026-11-27",
-  mp3: "2026-11-27",
-  transcribe: "2026-11-27",
+  compress: "2026-12-16", trim: "2026-12-16", gif: "2026-12-16",
+  srt: "2026-12-16", dictation: "2026-12-16",
+  mp3: "2026-12-16", transcribe: "2026-12-16",
 };
 
 export const lastModifiedFor = (page: string) => PAGE_UPDATED[page] ?? FACTS.updated;

@@ -10,7 +10,7 @@ export default {
   crumb: "Vídeo para SRT",
 
   answer:
-    "Baixe uma vez um modelo Whisper em «Modelos» e arraste o vídeo para o MediaChef. Escolha «Criar legendas SRT para um vídeo» e clique em «Criar legendas SRT para um vídeo» para gerar clip.subs.srt. Confira nomes e tempos em um editor. Para gravar as legendas na imagem, use «Embutir legendas no vídeo». Essa receita gera novas legendas a partir do áudio. Ela não usa um .srt editado.",
+    "Baixe uma vez um modelo do Whisper e arraste o vídeo para o MediaChef. Escolha legendas e exporte clip.subs.srt. Confira os nomes e os tempos em um editor de texto. A gravação das legendas no vídeo refaz a transcrição e não usa as correções do SRT.",
 
   facts: [
     { k: "O que você precisa", v: `MediaChef ${FACTS.version} mais um download único do modelo` },
@@ -51,9 +51,6 @@ export default {
       p: "Quando terminar, abra clip.subs.srt pela fila. O caminho de saída aparece ali.",
     },
   ],
-  shotAlt:
-    "Tela inicial do MediaChef 1.0 com área para vídeo e áudio, receitas e fila.",
-  shotCaption: "Arraste o arquivo para a janela. O modo automático mostra as ações compatíveis.",
 
   tables: [
     {

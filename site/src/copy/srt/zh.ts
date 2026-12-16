@@ -10,7 +10,7 @@ export default {
   crumb: "视频转 SRT",
 
   answer:
-    "先在「模型」中下载一个 Whisper 模型，再把视频拖入 MediaChef。选择「为视频生成 SRT 字幕」并点击「为视频生成 SRT 字幕」，即可生成 clip.subs.srt。在编辑器中检查人名和时间轴。若要把字幕嵌入画面，选择「把字幕烧录进视频」。这个菜谱会根据音频重新生成字幕，不会读取已编辑的 .srt。",
+    "下载一次 Whisper 模型，把视频拖入 MediaChef，选择字幕并导出 clip.subs.srt。用文本编辑器检查名称和时间。将字幕压入视频时会重新识别语音，不会使用手动修改的 SRT 文件。",
 
   facts: [
     { k: "需要什么", v: `MediaChef ${FACTS.version}，外加一次性的模型下载` },
@@ -51,9 +51,6 @@ export default {
       p: "处理完成后，在队列中打开 clip.subs.srt。队列会显示保存路径。",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
-  shotCaption: "把文件拖入窗口，自动模式会显示适用的操作。",
 
   tables: [
     {

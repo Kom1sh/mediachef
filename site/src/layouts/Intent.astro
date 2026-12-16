@@ -5,9 +5,10 @@ import Toc from "../components/Toc.astro";
 import Ctas from "../components/Ctas.astro";
 import Contact from "../components/Contact.astro";
 import AppWindow from "../components/AppWindow.astro";
-import Shot from "../components/Shot.astro";
-import { T, LINKS, LANDINGS, SITE, pathFor, type Locale, type PageId } from "../content";
-import { SHOTS } from "../shots";
+import TaskExample from "../components/TaskExample.astro";
+import { examples } from "../examples";
+import { T, LINKS, LANDINGS, SITE, pathFor, type Locale, type IntentId } from "../content";
+import { taskShot } from "../shots";
 import { lastModifiedFor } from "../facts";
 import {
   organizationLd,
@@ -19,12 +20,13 @@ import {
   intentBody,
 } from "../seo";
 
-interface Props { locale: Locale; page: Exclude<PageId, "home"> }
+interface Props { locale: Locale; page: IntentId }
 const { locale, page } = Astro.props;
 const t = T[locale];
 const l = LANDINGS[page][locale];
 const check = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
+const screenshot = SITE + taskShot(page, locale).light;
 const pageUrl = SITE + pathFor(page, locale);
 const homePath = pathFor("home", locale);
 const anchors = [l.sections.how, l.sections.table, l.sections.why, l.sections.faq];
@@ -32,7 +34,7 @@ const tocItems = l.toc.map((label, i) => ({ label, href: `#${anchors[i]}` }));
 
 const jsonLd = [
   organizationLd(),
-  softwareApplicationLd(locale, pageUrl),
+  softwareApplicationLd(locale, screenshot),
   breadcrumbLd(
     { name: t.breadcrumbHome, url: SITE + homePath },
     { name: l.crumb, url: pageUrl },
@@ -46,9 +48,9 @@ const jsonLd = [
     url: pageUrl,
     headline: l.h1,
     description: l.description,
-    body: intentBody(l),
+    body: intentBody(l) + "\n\n" + examples[locale][page],
     dateModified: lastModifiedFor(page),
-    imageUrl: SITE + SHOTS[locale].light,
+    imageUrl: screenshot,
   }),
   howToLd({ name: l.stepsTitle, description: l.description, url: pageUrl, steps: l.steps }),
   faqLd(l.faq),
@@ -57,15 +59,15 @@ const jsonLd = [
 
 <Base locale={locale} page={page} title={l.title} description={l.description} jsonLd={jsonLd}>
   <main id="main" class="guide">
-    <div class="band band-hero">
-      <div class="wrap hero hero-intent">
-        <div>
+    <section class="band band-hero" aria-labelledby="page-title">
+      <div class="wrap hero content hero-intent">
+        <article class="intro">
           <p class="crumbs"><a href={homePath}>MediaChef</a> <span aria-hidden="true">/</span> {l.crumb}</p>
-          <h1>{l.h1}</h1>
+          <h1 id="page-title">{l.h1}</h1>
           <p class="sub">{l.lead}</p>
           <Toc label={t.tocLabel} items={tocItems} />
           <Ctas locale={locale} anchor />
-        </div>
+        </article>
 
         {l.outSample ? (
           <div class="window out-card">
@@ -77,7 +79,7 @@ const jsonLd = [
           <AppWindow locale={locale} />
         )}
       </div>
-    </div>
+    </section>
 
     <section id={l.sections.how} class="band">
       <div class="wrap">
@@ -92,7 +94,7 @@ const jsonLd = [
           ))}
         </ol>
 
-        <Shot locale={locale} alt={l.shotAlt} caption={l.shotCaption} />
+        <TaskExample locale={locale} task={page} title={l.crumb} />
       </div>
     </section>
 

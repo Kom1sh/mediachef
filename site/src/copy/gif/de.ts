@@ -11,7 +11,7 @@ export default {
   crumb: "Video in GIF",
 
   answer:
-    "Ziehen Sie ein MP4 oder anderes unterstütztes Video in MediaChef und wählen Sie „Video zu GIF“. Beginnen Sie mit 15 fps und 480 px Breite und klicken Sie auf „Video zu GIF“. Den Speicherort von clip.video-to-gif.gif sehen Sie in der Warteschlange. GIFs haben keinen Ton. Kürzen Sie den Clip oder wählen Sie eine kleinere Breite, wenn die Datei zu groß ist.",
+    "Öffnen Sie die MP4-Datei in MediaChef und wählen Sie GIF. Markieren Sie einen kurzen Ausschnitt auf der Zeitleiste und prüfen Sie die Schleife bei 480 px und 15 Bildern/s. Die Datei clip.video-to-gif.gif enthält keinen Ton. Für eine kleinere Datei kürzen Sie den Ausschnitt oder verringern die Breite.",
 
   facts: [
     { k: "Was Sie brauchen", v: `MediaChef ${FACTS.version} — ein Download, FFmpeg ist schon drin` },
@@ -52,9 +52,6 @@ export default {
       p: "Öffnen Sie nach Abschluss clip.video-to-gif.gif aus der Warteschlange. Dort sehen Sie den Speicherort.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
-  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {

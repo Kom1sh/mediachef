@@ -51,9 +51,6 @@ export default {
       p: "Al termine, controlla la dimensione del file. La coda mostra dove è stato salvato il file. Di norma si trova accanto all’originale. La modalità qualità crea clip.compressed.mp4. La modalità dimensione crea clip.small.mp4.",
     },
   ],
-  shotAlt:
-    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
-  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {

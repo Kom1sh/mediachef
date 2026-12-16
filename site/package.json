@@ -12,6 +12,8 @@
     "crawlers": "node scripts/crawlers.mjs",
     "feedback": "node scripts/feedback.mjs",
     "shots": "node scripts/shoot-app.mjs",
+    "shots:tasks": "node scripts/shoot-app.mjs --tasks",
+    "check:search": "astro build && node scripts/check-search.mjs",
     "pulse": "node scripts/pulse.mjs"
   },
   "dependencies": {

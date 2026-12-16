@@ -51,9 +51,6 @@ export default {
       p: "Al termine, apri clip.trim.mp4. La coda mostra dove è stato salvato il file. Di norma si trova accanto all’originale. Controlla i primi secondi se ti serve un inizio preciso.",
     },
   ],
-  shotAlt:
-    "Schermata iniziale di MediaChef 1.0 con area per video e audio, ricette e coda.",
-  shotCaption: "Trascina un file nella finestra. La modalità automatica mostra le azioni compatibili.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "Posso tagliare più video insieme?",
-      a: "Sì, ma prendono tutti lo stesso inizio e la stessa fine. Trascinali tutti sul piano di lavoro, aggiungi la ricetta e la coda li smaltirà uno dopo l'altro.",
+      a: "Seleziona un singolo file nella coda per impostare inizio e fine. L’elaborazione in serie usa i file interi.",
     },
     {
       q: "Funziona senza internet?",

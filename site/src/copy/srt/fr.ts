@@ -10,7 +10,7 @@ export default {
   crumb: "Vidéo en SRT",
 
   answer:
-    "Téléchargez une fois un modèle Whisper dans « Modèles », puis déposez la vidéo dans MediaChef. Choisissez « Créer des sous-titres SRT pour une vidéo » et cliquez sur « Créer des sous-titres SRT pour une vidéo » pour obtenir clip.subs.srt. Vérifiez les noms et les temps dans un éditeur. Pour incruster le texte dans l’image, choisissez « Incruster des sous-titres dans une vidéo ». Cette recette génère de nouveaux sous-titres à partir de l’audio. Elle ne reprend pas un .srt modifié.",
+    "Téléchargez une seule fois un modèle Whisper et déposez la vidéo dans MediaChef. Choisissez les sous-titres et exportez clip.subs.srt. Vérifiez les noms et les temps dans un éditeur de texte. L’incrustation relance la transcription et ne reprend pas les corrections du SRT.",
 
   facts: [
     { k: "Ce qu'il faut", v: `MediaChef ${FACTS.version} plus un téléchargement unique du modèle` },
@@ -51,9 +51,6 @@ export default {
       p: "Une fois le traitement terminé, ouvrez clip.subs.srt dans la file. Elle indique le chemin du fichier.",
     },
   ],
-  shotAlt:
-    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
-  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {

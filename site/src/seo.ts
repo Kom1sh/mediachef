@@ -1,6 +1,6 @@
 // Сборщики JSON-LD. Ни одного выдуманного факта: версия, движки, лицензия и
 // вопросы приходят из content.ts, а вопросы совпадают с видимым FAQ страницы.
-import { SITE, LINKS, FACTS, FEEDBACK_EMAIL, AUTHOR, LOCALES, T, type Locale } from "./content";
+import { SITE, LINKS, FACTS, FEEDBACK_EMAIL, AUTHOR, LOCALES, T, pathFor, type Locale } from "./content";
 import { SECTIONS } from "./recipes";
 import { SHOTS } from "./shots";
 
@@ -33,7 +33,7 @@ export function organizationLd() {
     "@type": "Organization",
     "@id": ORG_ID,
     name: "MediaChef",
-    url: `${SITE}/`,
+    url: `${SITE}/en/`,
     logo: {
       "@type": "ImageObject",
       url: `${SITE}/logo.png`,
@@ -48,7 +48,7 @@ export function organizationLd() {
       "@type": "ContactPoint",
       contactType: "customer support",
       email: FEEDBACK_EMAIL,
-      url: `${SITE}/`,
+      url: `${SITE}/en/`,
       // Все десять языков сайта, а не только два. Прежде здесь стояло
       // `["en", "ru"]` с оговоркой «обещать поддержку на арабском мы не можем»,
       // и это устарело: письмо на любом языке мы принимаем и отвечаем через
@@ -61,7 +61,7 @@ export function organizationLd() {
   };
 }
 
-export function softwareApplicationLd(locale: Locale, pageUrl: string) {
+export function softwareApplicationLd(locale: Locale, screenshot = SITE + SHOTS[locale].light) {
   const t = T[locale];
   return {
     "@context": "https://schema.org",
@@ -72,12 +72,12 @@ export function softwareApplicationLd(locale: Locale, pageUrl: string) {
     operatingSystem: "macOS, Windows, Linux",
     applicationCategory: "MultimediaApplication",
     description: t.description,
-    url: pageUrl,
+    url: SITE + pathFor("home", locale),
     downloadUrl: LINKS.releases,
     installUrl: LINKS.releases,
     // Снимок той локали, чью страницу описываем: в schema.org уходит один
     // адрес, и он должен показывать интерфейс на языке этой страницы.
-    screenshot: `${SITE}${SHOTS[locale].light}`,
+    screenshot,
     license: "https://www.gnu.org/licenses/gpl-3.0.html",
     // Все десять локалей интерфейса, а не две: до этого схема утверждала, что
     // программа только на английском и русском, хотя переведена целиком.
@@ -122,7 +122,7 @@ function websiteNode() {
     "@type": "WebSite",
     "@id": `${SITE}/#website`,
     name: "MediaChef",
-    url: `${SITE}/`,
+    url: `${SITE}/en/`,
     inLanguage: [...LOCALES],
     author: { "@id": AUTHOR.id },
     publisher: { "@id": ORG_ID },
@@ -293,7 +293,7 @@ export function homeBody(t: {
   faq: readonly { q: string; a: string }[];
 }): string {
   const parts: string[] = [
-    [t.heroTitle1, t.heroAccent, t.heroTitle2].filter(Boolean).join(" "),
+    [t.heroTitle1, t.heroTitle2, t.heroAccent].filter(Boolean).join(" "),
     t.heroSub,
     t.trust.join("\n"),
     t.howTitle,
@@ -398,7 +398,6 @@ export function guideArticleLd(opts: {
     inLanguage: opts.locale,
     url: opts.url,
     mainEntityOfPage: { "@type": "WebPage", "@id": opts.url },
-    datePublished: FACTS.updated,
     dateModified: opts.dateModified ?? FACTS.updated,
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },

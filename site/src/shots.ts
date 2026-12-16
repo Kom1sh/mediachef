@@ -12,6 +12,9 @@
 // Импорты статические, по одному на файл: так Astro кладёт в имя хеш
 // содержимого, и после пересъёмки браузеры не отдают старую картинку из кеша
 // (в public/ этим уже обжигались — сутки max-age под неизменным именем).
+import type { Task } from "./examples";
+import type { ImageMetadata } from "astro";
+
 import enLight from "./assets/app-main-en-light.png";
 import enDark from "./assets/app-main-en-dark.png";
 import ruLight from "./assets/app-main-ru-light.png";
@@ -66,3 +69,14 @@ export const SHOTS: Record<Locale, Shot> = Object.fromEntries(
     { light: pair.light.src, dark: pair.dark.src, w: pair.light.width, h: pair.light.height },
   ]),
 ) as Record<Locale, Shot>;
+
+const workspace = import.meta.glob<{default: ImageMetadata}>("./assets/tasks/*.jpg", { eager: true });
+export function taskShot(task: Task, lang: Locale): Shot {
+  const name = `./assets/tasks/${task}-${lang}`;
+  const light = workspace[name + "-light.jpg"]?.default;
+  const dark = workspace[name + "-dark.jpg"]?.default;
+  if (!light || !dark || light.width !== dark.width || light.height !== dark.height) {
+    throw new Error("Missing or inconsistent MediaChef screenshots: " + name);
+  }
+  return { light: light.src, dark: dark.src, w: light.width, h: light.height };
+}

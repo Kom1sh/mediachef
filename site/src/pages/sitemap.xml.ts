@@ -9,14 +9,9 @@ import { lastModifiedFor } from "../facts";
 // NOINDEX в content.ts, — и добавить туда страницу значит убрать её из карты.
 const PAGES = (Object.keys(ROUTES) as PageId[]).filter((p) => !NOINDEX.includes(p));
 
-/**
- * Корень «/» в карту не попадает намеренно: он отдаёт 302 по Accept-Language,
- * а редирект в sitemap — мусор для краулера. Но x-default главной указывает
- * именно на него: так Google документирует автоперенаправляющую главную.
- */
 function urlNode(page: PageId, locale: Locale): string {
   const loc = SITE + pathFor(page, locale);
-  const xDefault = page === "home" ? `${SITE}/` : SITE + pathFor(page, "en");
+  const xDefault = SITE + pathFor(page, "en");
   const alts = LOCALES.map(
     (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + pathFor(page, l)}"/>`,
   ).join("\n");

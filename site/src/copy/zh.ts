@@ -7,11 +7,11 @@ export const ui = {
     "面向 macOS、Windows 和 Linux 的免费开源应用：在自己的电脑上转换视频和音频，并用 Whisper 把语音转成文字。无需上传、没有体积上限、不用订阅。",
   nav: { recipes: "配方", transcribe: "语音转文字", privacy: "离线", faq: "常见问题" },
   skipToContent: "跳到正文",
-  heroTitle1: "任何文件，转成任何格式。",
-  heroTitle2: "语音，转成文字。",
-  heroAccent: "全部在你的电脑上完成。",
+  heroTitle1: "转换视频和音频。",
+  heroTitle2: "语音转文字。",
+  heroAccent: "离线处理。",
   heroSub:
-    "MediaChef 是一款免费应用，它把 FFmpeg 和 Whisper 变成一张张配方卡：转换视频和音频、从片段中提取声音、把录音转成文字——离线运行，在你自己的机器上，不向任何地方上传。",
+    "MediaChef 是一款免费桌面应用，可剪切和压缩视频、提取 MP3、转写语音并生成字幕。内置 FFmpeg。只需下载一次 Whisper 模型即可离线识别语音。文件保留在本机。",
   trust: [
     `版本 ${FACTS.version}`,
     `内置 ${FACTS.recipeCount} 个配方`,
@@ -206,7 +206,7 @@ export const landings = {
     h1: "把 MP4 转成 MP3 — 免费、离线、在你的电脑上",
     crumb: "MP4 转 MP3",
     lead:
-      "把带音轨的 MP4 拖入 MediaChef，选择「提取音频为 MP3」，先试 192 kbps，再点击「提取音频为 MP3」。完成后从队列打开 clip.audio.mp3。原视频会保留，音频在本机处理。",
+      "把带音轨的 MP4 拖入 MediaChef，选择 MP3 即可离线转换。语音可试用 128 kbps，音乐可试用 192 kbps。clip.mp4 将导出为 clip.audio.mp3，原文件保持不变。",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["怎么把 MP4 转成 MP3", "该选哪个码率", "为什么在自己的电脑上转", "常见问题"],
     stepsTitle: "怎么把 MP4 转成 MP3",
@@ -216,9 +216,6 @@ export const landings = {
       { h: "选择「提取音频为 MP3」", p: "先试 192 kbps。文件大小更重要时可选 128，想减少压缩时可选 320。后续编辑或存档请保留原文件。" },
       { h: "点击「提取音频为 MP3」", p: "处理完成后，在队列中打开 clip.audio.mp3。队列会显示保存路径。" },
     ],
-    shotAlt:
-      "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
-    shotCaption: "把 MP4 拖入窗口，在侧栏选择 MP3。",
     tableTitle: "该选哪个码率",
     tableLead:
       "这个配方提供三种码率。下表的体积按一小时音频计算——这是从码率直接算出来的，所以两小时的录音就是两倍。",
@@ -262,7 +259,7 @@ export const landings = {
     h1: "把音频转成文字 — 离线，在你自己的电脑上",
     crumb: "音频转文字",
     lead:
-      "先在「模型」中下载一个 Whisper 模型。把音频或视频拖入 MediaChef，选择「把音频转成文字」并点击「把音频转成文字」生成纯文本 TXT。需要时间戳时，选择 SRT、WebVTT 或 JSON 菜谱。录音在本机处理。",
+      "把 M4A、MP3 或视频拖入 MediaChef，选择文本。下载一次 Whisper 模型后即可离线转写，导出纯文本 TXT。需要时间戳时请选择 SRT、WebVTT 或 JSON。",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["怎么转写一段录音", "该选哪个 Whisper 模型", "为什么在自己的电脑上转写", "常见问题"],
     outLabel: "TXT 转录示例",
@@ -276,9 +273,6 @@ export const landings = {
       { h: "选择你要的输出", p: "要 TXT 就用「把音频转成文字」，要带时间轴的字幕就用「把音频转成 SRT 字幕」或「把音频转成 WebVTT」，给工具用就选「把音频转成带时间的 JSON」。" },
       { h: "点击「把音频转成文字」", p: "队列会显示每个文件的保存路径。纯文本用 talk.transcript.txt。需要带时间的字幕时，打开相应任务生成的 .srt 或 .vtt。" },
     ],
-    shotAlt:
-      "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
-    shotCaption: "在队列旁打开 Whisper 模型列表。下载一次即可离线转写。",
     tableTitle: "该选哪个 Whisper 模型",
     tableLead:
       "先试 small。若文本难以阅读，用同一小段录音比较模型。选择取决于录音和语言。",

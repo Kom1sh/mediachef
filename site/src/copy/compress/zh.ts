@@ -51,8 +51,6 @@ export default {
       p: "处理完成后检查文件大小。 队列会显示输出路径。默认保存在原文件旁。 画质预设生成 clip.compressed.mp4，目标大小模式生成 clip.small.mp4。",
     },
   ],
-  shotAlt: "MediaChef 1.0 主界面，包含音视频拖放区、操作菜单和队列按钮。",
-  shotCaption: "把文件拖入窗口，自动模式会显示适用的操作。",
 
   tables: [
     {

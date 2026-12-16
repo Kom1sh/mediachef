@@ -304,6 +304,7 @@ section.band { padding: 76px 0; }
 
 /* ── секции ───────────────────────────────────────────── */
 section { padding: 60px 0; }
+section.band.band-hero { padding: 0; }
 p.lead { margin-top: 14px; color: var(--ink-2); max-width: 44em; font-size: 1.05rem; }
 .lead-tight { margin-top: 10px; }
 .sub-h { margin-top: 52px; font-size: 1.2rem; font-family: "Unbounded", "Manrope", sans-serif; font-weight: 600; }
@@ -553,6 +554,7 @@ footer { background: var(--card-2); border-top: 1px solid var(--line); color: va
 @media (max-width: 520px) {
   .recipes { grid-template-columns: 1fr; }
   .wrap { padding: 0 18px; }
+  .wrap.hero { padding-block: 32px; }
   .shot img { border-radius: 14px; }
   .foot-grid { grid-template-columns: 1fr; }
 }

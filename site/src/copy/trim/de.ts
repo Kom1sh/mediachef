@@ -51,9 +51,6 @@ export default {
       p: "Öffnen Sie nach Abschluss des Auftrags clip.trim.mp4. Die Warteschlange zeigt den Speicherort. Standardmäßig liegt die Ausgabe neben dem Original. Prüfen Sie bei einem wichtigen Startpunkt die ersten Sekunden.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 mit Ablagefläche für Video und Audio, Rezeptmenü und Warteschlange.",
-  shotCaption: "Ziehe eine Datei ins Fenster. Der Automatikmodus zeigt passende Aktionen an.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "Kann ich mehrere Videos auf einmal schneiden?",
-      a: "Ja, aber alle bekommen denselben Anfang und dasselbe Ende. Ziehen Sie sie alle auf die Arbeitsfläche, fügen Sie das Rezept hinzu, und die Warteschlange arbeitet sie nacheinander ab.",
+      a: "Wählen Sie eine einzelne Datei in der Warteschlange, um Start und Ende festzulegen. Im Stapel werden ganze Dateien verarbeitet.",
     },
     {
       q: "Funktioniert das ohne Internet?",

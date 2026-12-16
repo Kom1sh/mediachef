@@ -47,8 +47,8 @@ export default {
       p: "Das Mikrofon öffnet sich nur während des Diktats, deshalb erlischt der orange Punkt in der Menüleiste, sobald Sie fertig sind. Zwischen zwei Tastendrücken hört niemand zu.",
     },
     {
-      h: "Der Text erscheint, wo der Cursor steht",
-      p: "Direkt in das aktive Feld getippt, ohne die Zwischenablage anzufassen. Wenn Sie das Gegenteil bevorzugen — in die Zwischenablage —, ist das die Einstellung daneben.",
+      h: "Ziel für den Text wählen",
+      p: "Bei direkter Eingabe erscheint der Text im aktiven Feld. Aus der Zwischenablage fügen Sie ihn selbst ein.",
     },
   ],
 

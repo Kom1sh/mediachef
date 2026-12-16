@@ -10,7 +10,7 @@ export default {
   crumb: "Video to SRT",
 
   answer:
-    "Download a Whisper model in “Models” once, then drop your video into MediaChef. Choose “Make SRT subtitles for a video” and click “Make SRT subtitles for a video” to get clip.subs.srt. Open the SRT in an editor to check names and timings. To make the captions part of the picture, choose “Burn subtitles into a video”. This recipe generates fresh captions from the audio. It does not use an edited .srt.",
+    "To make SRT subtitles offline, download a Whisper model once, then drop your video into MediaChef. Select Subtitles and export clip.subs.srt. Check names and timing in a text editor. To make captions part of the picture, use the separate burn-in recipe, which transcribes the video again.",
 
   facts: [
     { k: "What you need", v: `MediaChef ${FACTS.version} plus a one-time model download` },
@@ -51,9 +51,6 @@ export default {
       p: "Open clip.subs.srt from the queue when the job finishes. The queue shows the saved path.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
-  shotCaption: "Drop a file into the window. Auto mode shows the actions available for that file.",
 
   tables: [
     {

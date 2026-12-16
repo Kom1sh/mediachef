@@ -51,9 +51,6 @@ export default {
       p: "Une fois le traitement terminé, ouvrez clip.trim.mp4. La file indique l’emplacement du fichier. Par défaut, il est enregistré à côté de l’original. Si le point de départ est important, vérifiez les premières secondes.",
     },
   ],
-  shotAlt:
-    "Écran d’accueil de MediaChef 1.0 avec zone de dépôt audio et vidéo, recettes et file d’attente.",
-  shotCaption: "Déposez un fichier dans la fenêtre. Le mode automatique affiche les actions compatibles.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "Puis-je découper plusieurs vidéos d'un coup ?",
-      a: "Oui, mais toutes reçoivent le même début et la même fin. Déposez-les toutes sur le plan de travail, ajoutez la recette, et la file les traitera l'une après l'autre.",
+      a: "Sélectionnez un seul fichier de la file d’attente pour définir le début et la fin. Le traitement par lot utilise les fichiers entiers.",
     },
     {
       q: "Est-ce que ça marche sans internet ?",

@@ -7,11 +7,11 @@ export const ui = {
     "Darmowa aplikacja open source na macOS, Windows i Linux: konwertuj wideo i audio na własnym komputerze i zamieniaj mowę na tekst przy pomocy Whisper. Bez wysyłania plików, bez limitu rozmiaru, bez abonamentu.",
   nav: { recipes: "Przepisy", transcribe: "Transkrypcja", privacy: "Offline", faq: "Pytania" },
   skipToContent: "Przejdź do treści",
-  heroTitle1: "Każdy plik na każdy format.",
+  heroTitle1: "Konwersja wideo i audio.",
   heroTitle2: "Mowa na tekst.",
-  heroAccent: "Wszystko na twoim komputerze.",
+  heroAccent: "Bez internetu.",
   heroSub:
-    "MediaChef to darmowa aplikacja, która zamienia FFmpeg i Whisper w karty przepisów: konwertuj wideo i audio, wyciągaj dźwięk z klipu, zamieniaj nagranie w tekst — offline, na własnym komputerze, bez wysyłania czegokolwiek gdziekolwiek.",
+    "MediaChef to bezpłatna aplikacja do przycinania i kompresji filmów, wyodrębniania MP3 oraz tworzenia transkrypcji i napisów. Zawiera FFmpeg. Do rozpoznawania mowy wystarczy raz pobrać model Whisper. Pliki pozostają na komputerze.",
   trust: [
     `Wersja ${FACTS.version}`,
     `${FACTS.recipeCount} gotowych przepisów`,
@@ -206,7 +206,7 @@ export const landings = {
     h1: "Konwersja MP4 na MP3 — za darmo, offline, na twoim komputerze",
     crumb: "MP4 na MP3",
     lead:
-      "Przeciągnij MP4 ze ścieżką dźwiękową do MediaChef. Wybierz „Wyciągnij audio do MP3”, zacznij od 192 kb/s i kliknij „Wyciągnij audio do MP3”. Po zakończeniu otwórz clip.audio.mp3 z kolejki. Oryginalny film zostaje zachowany, a dźwięk jest przetwarzany na komputerze.",
+      "Aby przekonwertować MP4 na MP3 offline, przeciągnij film z dźwiękiem do MediaChef i wybierz MP3. Wypróbuj 128 kb/s dla mowy lub 192 kb/s dla muzyki. Z clip.mp4 powstanie clip.audio.mp3 bez zmiany oryginału.",
     sections: { how: "how", table: "bitrate", why: "offline", faq: "faq" },
     toc: ["Jak przekonwertować MP4 na MP3", "Jaki bitrate wybrać", "Dlaczego konwertować u siebie", "Pytania"],
     stepsTitle: "Jak przekonwertować MP4 na MP3",
@@ -216,9 +216,6 @@ export const landings = {
       { h: "Wybierz „Wyciągnij audio do MP3”", p: "Zacznij od 192 kb/s. Spróbuj 128, jeśli ważny jest rozmiar, lub 320 dla mniejszej kompresji. Zachowaj oryginał do montażu lub archiwum." },
       { h: "Kliknij „Wyciągnij audio do MP3”", p: "Po zakończeniu otwórz clip.audio.mp3 z kolejki. W kolejce widać ścieżkę pliku." },
     ],
-    shotAlt:
-      "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
-    shotCaption: "Przeciągnij plik MP4 do okna i wybierz MP3 na pasku bocznym.",
     tableTitle: "Jaki bitrate wybrać",
     tableLead:
       "Przepis oferuje trzy bitrate'y. Rozmiary poniżej dotyczą godziny dźwięku — to zwykła arytmetyka z bitrate'u, więc dwugodzinne nagranie waży po prostu dwa razy tyle.",
@@ -262,7 +259,7 @@ export const landings = {
     h1: "Transkrypcja audio na tekst — offline, na własnym komputerze",
     crumb: "Audio na tekst",
     lead:
-      "Pobierz raz model Whisper w zakładce „Modele”. Przeciągnij audio lub wideo do MediaChef, wybierz „Przepisz audio na tekst” i kliknij „Przepisz audio na tekst”, aby uzyskać TXT. Jeśli potrzebujesz znaczników czasu, wybierz SRT, WebVTT lub JSON. Nagranie jest przetwarzane na komputerze.",
+      "Przeciągnij do MediaChef plik M4A, MP3 lub film i wybierz Tekst. Pobierz raz model Whisper, aby tworzyć transkrypcje offline. Eksportuj do TXT lub wybierz SRT, WebVTT albo JSON ze znacznikami czasu.",
     sections: { how: "how", table: "models", why: "offline", faq: "faq" },
     toc: ["Jak przepisać nagranie", "Który model Whisper wybrać", "Dlaczego przepisywać u siebie", "Pytania"],
     outLabel: "Przykład transkrypcji TXT",
@@ -276,9 +273,6 @@ export const landings = {
       { h: "Wybierz potrzebne wyjście", p: "„Przepisz audio na tekst” dla TXT, „Przepisz audio na napisy SRT” albo „Przepisz audio na WebVTT” dla napisów z czasami, „Przepisz audio na JSON z czasami” dla narzędzi." },
       { h: "Kliknij „Przepisz audio na tekst”", p: "Kolejka pokazuje ścieżkę każdego pliku. Aby odczytać sam tekst, otwórz talk.transcript.txt. Napisy znajdziesz w pliku .srt lub .vtt z odpowiedniego zadania." },
     ],
-    shotAlt:
-      "Ekran główny MediaChef 1.0 z obszarem na pliki wideo i audio, menu przepisów i kolejką.",
-    shotCaption: "Otwórz modele Whisper obok kolejki. Pobierz model raz, aby transkrybować bez internetu.",
     tableTitle: "Który model Whisper wybrać",
     tableLead:
       "Zacznij od small. Jeśli tekst jest trudny do odczytania, porównaj modele na tym samym krótkim fragmencie. Wybór zależy od nagrania i języka.",

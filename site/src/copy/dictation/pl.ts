@@ -47,8 +47,8 @@ export default {
       p: "Mikrofon otwiera się tylko na czas dyktowania, więc pomarańczowa kropka na pasku menu gaśnie w chwili, gdy skończysz. Między naciśnięciami nikt nie słucha.",
     },
     {
-      h: "Tekst pojawia się tam, gdzie kursor",
-      p: "Wpisywany prosto w aktywne pole, bez ruszania schowka. Jeśli wolisz odwrotnie, żeby trafiał do schowka — to ustawienie obok.",
+      h: "Wybierz miejsce wstawienia tekstu",
+      p: "Wybierz wpisywanie, aby tekst pojawił się w aktywnym polu. W trybie schowka wklej go ręcznie.",
     },
   ],
 

@@ -15,7 +15,7 @@ export default {
   crumb: "Trim video",
 
   answer:
-    "Drop an MP4 into MediaChef, choose “Trim video without re-encoding”, and enter Start and End as HH:MM:SS. Set both times below the timeline. For a clip from 1:00 to 1:10, enter 00:01:00 and 00:01:10. Click “Trim video without re-encoding”. MediaChef writes a new MP4 and copies the selected video and audio without re-encoding. If the start falls between keyframes, the clip can begin earlier than requested.",
+    "To trim an MP4 without re-encoding, open it in MediaChef and choose Cut. Enter 00:01:00 and 00:01:10 below the timeline to save ten seconds. MediaChef copies the streams to a new MP4. If the start is between keyframes, the clip can begin earlier than requested.",
 
   facts: [
     { k: "What you need", v: `MediaChef ${FACTS.version} — one download, FFmpeg is already inside` },
@@ -56,9 +56,6 @@ export default {
       p: "Open clip.trim.mp4 when the job finishes. The queue shows the output path. By default the file is saved beside the source. Check the first few seconds if you need the clip to start at a particular moment.",
     },
   ],
-  shotAlt:
-    "MediaChef 1.0 showing the audio and video drop area, recipe menu and queue button.",
-  shotCaption: "Drop a file into the window. Auto mode shows the actions available for that file.",
 
   tables: [
     {
@@ -212,7 +209,7 @@ export default {
     },
     {
       q: "Can I trim several videos at once?",
-      a: "Yes, though each one gets the same start and end. Drop them all on the board, add the recipe, and the queue runs them one after another.",
+      a: "Select one file from the queue to set its start and end. Batch mode processes whole files.",
     },
     {
       q: "Does it work without internet?",

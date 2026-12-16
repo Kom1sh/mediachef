@@ -51,9 +51,6 @@ export default {
       p: "Al terminar, abre clip.trim.mp4. La cola muestra dónde se ha guardado el archivo. Por defecto queda junto al original. Si importa el inicio exacto, comprueba los primeros segundos.",
     },
   ],
-  shotAlt:
-    "Pantalla principal de MediaChef 1.0 con zona de vídeo y audio, recetas y cola.",
-  shotCaption: "Arrastra un archivo a la ventana. El modo automático muestra las acciones compatibles.",
 
   tables: [
     {
@@ -207,7 +204,7 @@ export default {
     },
     {
       q: "¿Puedo recortar varios vídeos a la vez?",
-      a: "Sí, aunque todos reciben el mismo inicio y fin. Suéltalos todos en el tablero, añade la receta y la cola los hará uno tras otro.",
+      a: "Selecciona un archivo de la cola para indicar el inicio y el fin. El modo por lotes procesa archivos completos.",
     },
     {
       q: "¿Funciona sin internet?",
