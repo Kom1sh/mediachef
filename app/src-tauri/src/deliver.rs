@@ -99,16 +99,12 @@ pub fn open_accessibility_settings() {
 #[cfg(not(target_os = "macos"))]
 pub fn open_accessibility_settings() {}
 
-/// Открывает раздел «Микрофон» системных настроек — те же два адреса, что и
-/// у «Универсального доступа», по той же причине.
+/// Open only the microphone pane and do it once per request.
 #[cfg(target_os = "macos")]
 pub fn open_microphone_settings() {
-    for url in [
-        "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Microphone",
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
-    ] {
-        let _ = std::process::Command::new("open").arg(url).spawn();
-    }
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+        .spawn();
 }
 
 #[cfg(not(target_os = "macos"))]

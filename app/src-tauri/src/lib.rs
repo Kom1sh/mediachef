@@ -1105,6 +1105,39 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(move |app, event| {
+            #[cfg(target_os = "macos")]
+            match &event {
+                // Closing the editor must not disconnect an enabled global
+                // dictation shortcut. Cmd+Q and updater restarts still exit.
+                tauri::RunEvent::WindowEvent {
+                    label,
+                    event: tauri::WindowEvent::CloseRequested { api, .. },
+                    ..
+                } if label == "main" => {
+                    let enabled = app
+                        .state::<AppState>()
+                        .settings
+                        .lock()
+                        .is_ok_and(|s| s.dictation.enabled);
+                    if enabled {
+                        if let Some(window) = app.get_webview_window(label) {
+                            if window.hide().is_ok() {
+                                api.prevent_close();
+                            }
+                        }
+                    }
+                }
+                // Restore only on an explicit launch or Dock click, never
+                // from a modifier event or a dictation overlay.
+                tauri::RunEvent::Reopen { .. } => {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.show();
+                        let _ = window.unminimize();
+                        let _ = window.set_focus();
+                    }
+                }
+                _ => {}
+            }
             // Both arms, because neither covers every way out on its own (tauri
             // 2.11 / tauri-runtime-wry 2.11 / tao 0.35):
             //

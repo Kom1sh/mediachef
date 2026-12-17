@@ -590,8 +590,16 @@ pub(crate) fn show_permissions(app: &AppHandle) {
         return;
     }
     if !deliver::can_paste() {
-        permission_hint(app, "Включите MediaChef в разделе «Универсальный доступ» для горячей клавиши и вставки текста.");
-        deliver::request_accessibility_prompt();
+        // A stale macOS entry can be visibly enabled without matching this
+        // signature. Ask once, never open Settings in a loop on every press.
+        static PROMPTED: AtomicBool = AtomicBool::new(false);
+        if !PROMPTED.swap(true, Ordering::AcqRel) {
+            permission_hint(app, "Включите MediaChef в «Универсальном доступе» для горячей клавиши и вставки текста.");
+            let trusted = deliver::request_accessibility_prompt();
+            trace(rt, &format!("Запрошен Универсальный доступ: {trusted}"));
+        } else {
+            permission_hint(app, "macOS не дала доступ. Если MediaChef уже включён в «Универсальном доступе», удалите его из списка и добавьте заново.");
+        }
     }
     if WAITING.swap(true, Ordering::AcqRel) {
         return;
@@ -634,13 +642,22 @@ fn request_microphone(app: &AppHandle, rt: &Arc<Runtime>) {
     let app = app.clone();
     let rt = rt.clone();
     std::thread::spawn(move || {
+        let previously_denied = deliver::microphone_status() == "denied";
         match deliver::ensure_microphone_access() {
             Ok(()) => deliver::notify(
                 &app,
                 "Диктовка",
                 "Микрофон доступен. Нажмите горячую клавишу ещё раз.",
             ),
-            Err(_) => permission_hint(&app, "Включите микрофон для MediaChef в настройках macOS в разделе «Конфиденциальность и безопасность» → «Микрофон»."),
+            Err(error) => {
+                trace(&rt, &format!("Запрос микрофона: {error}"));
+                // Only open Settings for a previous denial, never immediately
+                // after the user declines a native consent sheet. Once per run.
+                if previously_denied && !rt.asked_microphone.swap(true, Ordering::AcqRel) {
+                    deliver::open_microphone_settings();
+                }
+                permission_hint(&app, "Включите MediaChef в настройках macOS → Конфиденциальность и безопасность → Микрофон.");
+            }
         }
         REQUESTING.store(false, Ordering::Release);
         let _ = app.emit_to("main", "dictation:permission-changed", ());
