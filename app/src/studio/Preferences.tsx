@@ -4,7 +4,12 @@ import {
   requestPermission,
   sendNotification,
 } from "@tauri-apps/plugin-notification";
-import { openFeedback, openFeedbackForm, openRepo } from "../lib/feedback";
+import {
+  openFeedback,
+  openFeedbackForm,
+  openRepo,
+  FEEDBACK_EMAIL,
+} from "../lib/feedback";
 import {
   useT,
   useLocale,
@@ -12,10 +17,21 @@ import {
   makeT,
   resolveLocale,
 } from "../lib/i18n";
-import type { Updater } from "../lib/useUpdater";
+import type { StudioUpdater } from "../lib/useUpdater";
 import type { AppSettings } from "../lib/types";
 import { Choice } from "./shared";
-import { ChevronRight } from "lucide-react";
+import {
+  ChevronRight,
+  ArrowUpRight,
+  Mail,
+  MessageSquare,
+  Star,
+  RefreshCw,
+  SlidersHorizontal,
+  Info,
+} from "lucide-react";
+import { useWords } from "./words";
+import { UpdateProgress } from "./UpdatePrompt";
 import { systemLocale } from "../lib/ipc";
 import { appStorage, markAnswered } from "../lib/ask";
 
@@ -33,7 +49,7 @@ export async function notifyDone(name: string, s: AppSettings) {
     if (!(await authorize())) return;
     const t = makeT(resolveLocale(s.language, await systemLocale()));
     sendNotification({
-      title: "MediaChef 1.0.1",
+      title: "MediaChef",
       body: t("notifyDone", { name }),
     });
   } catch {
@@ -52,16 +68,17 @@ export function Preferences({
   save: (s: AppSettings) => Promise<void>;
   folder: string;
   openFolder: () => void;
-  updater: Updater;
+  updater: StudioUpdater;
   busy: boolean;
   report: (message: string) => void;
 }) {
   const t = useT(),
     locale = useLocale(),
+    w = useWords(),
     v = u.state;
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState(
-    u.state.kind === "found" || u.state.kind === "ready" ? "about" : "main",
+    v.kind === "ready" || v.kind === "downloading" ? "about" : "main",
   );
   async function notify(on: boolean) {
     setNotice("");
@@ -79,18 +96,20 @@ export function Preferences({
     <section id="preferences">
       <div className="tabs">
         <button aria-pressed={tab === "main"} onClick={() => setTab("main")}>
-          {t("navSettings")}
+          <SlidersHorizontal size={15} />
+          {w("Основные")}
         </button>
         <button
           id="about"
           aria-pressed={tab === "about"}
           onClick={() => setTab("about")}
         >
-          MediaChef {u.current || "1.0"}
+          <Info size={15} />
+          {w("О приложении")}
         </button>
       </div>
       {tab === "main" ? (
-        <>
+        <div className="prefBody">
           <Choice
             id="uiLanguage"
             label={t("setLanguage")}
@@ -120,105 +139,119 @@ export function Preferences({
               <ChevronRight size={16} />
             </button>
           </label>
-          <Choice
-            id="workers"
-            label={t("setWorkers")}
-            options={{ 1: "1", 2: "2", 3: "3" }}
-            value={String(s.ffmpeg_workers)}
-            onChange={(v) => save({ ...s, ffmpeg_workers: +v })}
-          />
-          <small>{t("setWorkersHint")}</small>
-          <label>
+          <div className="workerField">
+            <Choice
+              id="workers"
+              label={t("setWorkers")}
+              options={{ 1: "1", 2: "2", 3: "3" }}
+              value={String(s.ffmpeg_workers)}
+              onChange={(v) => save({ ...s, ffmpeg_workers: +v })}
+            />
+            <small title={t("setWorkersHint")}>
+              {w("Изменение вступит в силу после перезапуска.")}
+            </small>
+          </div>
+          <label className="notifyRow">
             {t("setNotifications")}
             <input
               type="checkbox"
+              role="switch"
               checked={s.notifications}
               onChange={(e) => void notify(e.target.checked)}
             />
           </label>
           {notice && <p className="error">{notice}</p>}
-        </>
+        </div>
       ) : (
-        <>
-          <label>
-            {t("setUpdates")}
-            {v.kind === "found" ? (
-              <button disabled={busy} onClick={u.install}>
-                {t("updInstall")}
-              </button>
-            ) : v.kind === "ready" ? (
-              <button disabled={busy} onClick={u.restart}>
-                {t("updRestart")}
-              </button>
+        <div className="prefBody">
+          <div className="aboutVersion">
+            <img width={44} height={44} src="/brand.svg" alt="" />
+            <div>
+              <strong>MediaChef</strong>
+              <small>
+                {u.current
+                  ? t("setUpdatesHint", { version: u.current })
+                  : t("setUpdatesHintPlain")}
+              </small>
+            </div>
+          </div>
+          <div className="versionCheck">
+            {v.kind === "downloading" ? (
+              <UpdateProgress percent={v.percent} />
             ) : (
-              <button
-                id="checkUpdate"
-                disabled={v.kind === "checking" || v.kind === "downloading"}
-                onClick={u.checkNow}
-              >
-                {v.kind === "checking" ? t("updChecking") : t("updCheck")}
-              </button>
+              <>
+                <div>
+                  <b>{t("setUpdates")}</b>
+                  <small role="status" id="updateStatus">
+                    {v.kind === "current"
+                      ? t("updCurrent")
+                      : v.kind === "failed"
+                        ? u.target
+                          ? w("Не удалось обновить приложение")
+                          : t("updFailed", { reason: v.reason })
+                        : v.kind === "found"
+                          ? t("updFound", { version: v.version })
+                          : v.kind === "ready"
+                            ? t("updReady")
+                            : ""}
+                  </small>
+                </div>
+                {v.kind === "found" ||
+                v.kind === "ready" ||
+                (v.kind === "failed" && u.target) ? (
+                  <button disabled={busy} onClick={u.show}>
+                    {v.kind === "ready"
+                      ? t("updRestart")
+                      : v.kind === "failed"
+                        ? t("retryOne")
+                        : t("updInstall")}
+                  </button>
+                ) : (
+                  <button
+                    id="checkUpdate"
+                    disabled={v.kind === "checking"}
+                    onClick={u.checkNow}
+                  >
+                    <RefreshCw size={15} />
+                    {v.kind === "checking" ? t("updChecking") : t("updCheck")}
+                  </button>
+                )}
+              </>
             )}
-          </label>
-          <small role="status" id="updateStatus">
-            {v.kind === "current"
-              ? t("updCurrent")
-              : v.kind === "failed"
-                ? t("updFailed", { reason: v.reason })
-                : v.kind === "found"
-                  ? t("updFound", { version: v.version })
-                  : v.kind === "downloading"
-                    ? v.percent == null
-                      ? t("updDownloading")
-                      : t("updDownloadingPct", {
-                          percent: Math.round(100 * v.percent),
-                        })
-                    : v.kind === "ready"
-                      ? t("updReady")
-                      : t("setUpdatesHint", { version: u.current })}
-          </small>
-          <b>{t("setFeedback")}</b>
-          <button onClick={() => openFeedbackForm(locale, "settings")}>
-            {t("askFeedback")}
-          </button>
-          <button onClick={() => openFeedback(t("fbBug"))}>
-            {t("reportError")} · {t("fbByMail")}
-          </button>
-          <button className="quiet" onClick={() => openRepo()}>
-            {t("askStar")}
-          </button>
-        </>
+          </div>
+          <div className="feedbackList">
+            <h3>{t("setFeedback")}</h3>
+            <button onClick={() => openFeedbackForm(locale, "settings")}>
+              <MessageSquare size={17} />
+              {t("askFeedback")}
+              <ArrowUpRight size={16} />
+            </button>
+            <button
+              title={t("setFeedbackHint", { email: FEEDBACK_EMAIL })}
+              onClick={() => openFeedback(t("fbBug"))}
+            >
+              <Mail size={17} />
+              {t("reportError")}
+              <ArrowUpRight size={16} />
+            </button>
+            <button onClick={() => openRepo()}>
+              <Star size={17} />
+              {t("askStar")}
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
+        </div>
       )}
     </section>
   );
 }
-export function Reminder({
-  ask,
-  hide,
-  u,
-  prefs,
-}: {
-  ask: boolean;
-  hide: () => void;
-  u: Updater;
-  prefs: () => void;
-}) {
+export function Reminder({ ask, hide }: { ask: boolean; hide: () => void }) {
   const t = useT(),
     locale = useLocale();
   const answer = () => {
     markAnswered(appStorage);
     hide();
   };
-  if (!u.dismissed && u.state.kind === "found")
-    return (
-      <div className="promptBar">
-        {t("updFound", { version: u.state.version })}
-        <button onClick={prefs}>{t("setUpdates")}</button>
-        <button className="quiet" onClick={u.dismiss}>
-          {t("updLater")}
-        </button>
-      </div>
-    );
   if (!ask) return null;
   return (
     <div className="promptBar">

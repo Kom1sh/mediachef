@@ -1,85 +1,172 @@
-/**
- * Состояние обновления для интерфейса. Живёт в App и раздаётся вниз, потому что
- * его читают двое: полоса над рабочей областью и строка в настройках. Два
- * независимых хука разошлись бы — настройки показывали бы «актуальная версия»,
- * пока полоса зовёт перезапуститься.
- */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import type { Update } from "@tauri-apps/plugin-updater";
-import { installUpdate, lookForUpdate, relaunch, type UpdateState } from "./updater";
+import {
+  installUpdate,
+  lookForUpdate,
+  relaunch,
+  type UpdateState,
+} from "./updater";
+import { appStorage, type AskStorage } from "./ask";
 
 export interface Updater {
   state: UpdateState;
-  /** Версия работающей сборки. Пустая строка, пока Tauri не ответил. */
   current: string;
-  /** Проверка по кнопке: показывает и «всё актуально», и ошибку. */
   checkNow: () => void;
-  /** Скачать и поставить найденное. */
   install: () => void;
   restart: () => void;
-  /** Убрать полосу до конца сеанса. Само обновление остаётся в настройках. */
   dismiss: () => void;
   dismissed: boolean;
 }
 
-export function useUpdater(): Updater {
+export interface StudioUpdater extends Updater {
+  prompt: "auto" | "manual" | null;
+  skip: () => void;
+  show: () => void;
+  target: string;
+  restartError: string;
+}
+const skipKey = "mc-skip-update";
+const interval = 6 * 60 * 60 * 1000;
+
+export function shouldOffer(
+  version: string,
+  manual: boolean,
+  dismissed: string,
+  storage: AskStorage,
+) {
+  if (manual) return true;
+  if (version === dismissed) return false;
+  try {
+    return version !== storage.getItem(skipKey);
+  } catch {
+    return true;
+  }
+}
+export function skipVersion(version: string, storage: AskStorage) {
+  try {
+    storage.setItem(skipKey, version);
+  } catch {
+    /* Session dismissal still works without persistent storage. */
+  }
+}
+
+export function useUpdater(): StudioUpdater {
   const [state, setState] = useState<UpdateState>({ kind: "idle" });
-  const [dismissed, setDismissed] = useState(false);
-  // Версию спрашиваем у Tauri, а не читаем из package.json: сборка знает свою
-  // настоящую, а файл в исходниках — ту, что была на момент коммита.
+  const [prompt, setPrompt] = useState<StudioUpdater["prompt"]>(null);
   const [current, setCurrent] = useState("");
-  useEffect(() => { getVersion().then(setCurrent).catch(() => {}); }, []);
-  // Найденное обновление держим здесь, а не в state: это дескриптор плагина, а не
-  // данные для отрисовки, и React не должен пытаться его сравнивать.
+  const [restartError, setRestartError] = useState("");
+  const [target, setTarget] = useState("");
+  const dismissed = useRef("");
   const found = useRef<Update | null>(null);
-  // Проверка на старте — ровно одна. В React 19 в строгом режиме эффект вызывается
-  // дважды, и без этого флага приложение стучалось бы на GitHub два раза за запуск.
-  const probed = useRef(false);
+  const nextCheck = useRef(0);
+  const checking = useRef(false),
+    manual = useRef(false),
+    installing = useRef(false);
 
   const run = useCallback(async (loud: boolean) => {
-    if (loud) setState({ kind: "checking" });
+    if (installing.current) return;
+    if (loud) {
+      manual.current = true;
+      setState({ kind: "checking" });
+    }
+    if (checking.current) return;
+    checking.current = true;
+    nextCheck.current = Date.now() + interval;
     try {
       const update = await lookForUpdate();
+      const previous = found.current;
       found.current = update;
-      if (update) setState({ kind: "found", version: update.version, notes: update.body ?? "" });
-      else if (loud) setState({ kind: "current" });
+      if (previous) void previous.close().catch(() => {});
+      setTarget(update?.version ?? "");
+      if (update) {
+        setState({
+          kind: "found",
+          version: update.version,
+          notes: update.body ?? "",
+        });
+        if (
+          shouldOffer(
+            update.version,
+            manual.current,
+            dismissed.current,
+            appStorage,
+          )
+        )
+          setPrompt(manual.current ? "manual" : "auto");
+      } else {
+        setPrompt(null);
+        setState({ kind: "current" });
+      }
     } catch (e) {
-      // Тихая проверка молчит про любую неудачу: нет сети, запуск из исходников,
-      // установка из deb — ни об одном из этих случаев человек не спрашивал.
-      if (loud) setState({ kind: "failed", reason: String(e) });
+      if (manual.current) {
+        setState({ kind: "failed", reason: String(e) });
+        setTarget("");
+      }
+    } finally {
+      manual.current = false;
+      checking.current = false;
     }
   }, []);
 
   useEffect(() => {
-    if (probed.current) return;
-    probed.current = true;
-    void run(false);
-  }, [run]);
+    void getVersion()
+      .then(setCurrent)
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    const probe = () => {
+      if (!prompt && Date.now() >= nextCheck.current) void run(false);
+    };
+    probe();
+    const timer = window.setInterval(probe, interval);
+    window.addEventListener("focus", probe);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", probe);
+    };
+  }, [run, prompt]);
 
-  const install = useCallback(() => {
+  const install = useCallback(async () => {
     const update = found.current;
-    if (!update) return;
+    if (!update || installing.current || checking.current) return;
+    installing.current = true;
+    setPrompt("manual");
     setState({ kind: "downloading", percent: null });
-    void (async () => {
-      try {
-        await installUpdate(update, (fraction) =>
-          setState({ kind: "downloading", percent: fraction }),
-        );
-        setState({ kind: "ready" });
-      } catch (e) {
-        setState({ kind: "failed", reason: String(e) });
-      }
-    })();
+    try {
+      await installUpdate(update, (percent) =>
+        setState({ kind: "downloading", percent }),
+      );
+      setState({ kind: "ready" });
+    } catch (e) {
+      installing.current = false;
+      setState({ kind: "failed", reason: String(e) });
+    }
   }, []);
 
+  function dismiss() {
+    dismissed.current = target;
+    setPrompt(null);
+  }
   return {
     state,
     current,
-    checkNow: useCallback(() => void run(true), [run]),
+    target,
+    prompt,
+    restartError,
+    checkNow: () => void run(true),
     install,
-    restart: useCallback(() => void relaunch(), []),
-    dismiss: useCallback(() => setDismissed(true), []),
-    dismissed,
+    restart: () => {
+      setRestartError("");
+      void relaunch().catch((e) => setRestartError(String(e)));
+    },
+    dismiss,
+    dismissed: !prompt,
+    skip: () => {
+      if (state.kind !== "found") return;
+      skipVersion(state.version, appStorage);
+      dismiss();
+    },
+    show: () => setPrompt("manual"),
   };
 }

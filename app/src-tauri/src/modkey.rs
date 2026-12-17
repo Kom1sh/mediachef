@@ -32,7 +32,8 @@
 //!
 //! Слушать клавиатуру без этого разрешения система не даёт — `CGEventTapCreate`
 //! возвращает пустоту. Это то же разрешение, что нужно для печати текста в
-//! поле, так что новых просьб к человеку модуль не добавляет.
+//! поле. Пока доступ не выдан, AppKit сообщает только смену модификаторов
+//! для запроса разрешений. Фоновая доставка зависит от версии macOS.
 //!
 //! ## Windows
 //!
@@ -250,6 +251,12 @@ pub fn plugin_fallback(hotkey: &str) -> String {
 
 #[cfg(target_os = "macos")]
 pub use tap::configure;
+
+#[cfg(target_os = "macos")]
+pub use permissions::permission_monitor;
+
+#[cfg(target_os = "macos")]
+mod permissions;
 
 #[cfg(target_os = "windows")]
 pub use hook::configure;

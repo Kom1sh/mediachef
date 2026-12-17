@@ -160,6 +160,12 @@ def announce():
             "Drop in a recording and choose a task in Auto mode. "
             "Transcribe audio or video, select a clip on the timeline, and retry just the files that need it."
         ),
+        "v1.0.2": (
+            "On Mac, Right Option keeps your text field in focus during dictation. "
+            "The shortcut stays active when you close the editor. "
+            "After updating, macOS may ask for Accessibility and Microphone access again.\n\n"
+            "On all platforms, you can now review new releases in the app and skip individual versions."
+        ),
         "v1.0.1": (
             "MediaChef now detects the language after a long silent opening. "
             "SRT and WebVTT subtitles stay within the recording or selected clip. "

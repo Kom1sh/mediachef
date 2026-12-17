@@ -106,6 +106,10 @@ jobs:
             echo "  whisper-cli: --help ok"
           }
           APP=target/release/bundle/macos/MediaChef.app
+          codesign --verify --deep --strict "$APP"
+          codesign -d --xml --entitlements - "$APP" > "$RUNNER_TEMP/mediachef-entitlements.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$RUNNER_TEMP/mediachef-entitlements.plist")" = true
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$APP/Contents/Info.plist"
           check_dir "$APP/Contents/MacOS" "$APP"
       # NOTICE.md rides INSIDE both archives, next to the instruction file: the
       # .app carries GPL ffmpeg/ffprobe builds, and the licences plus the pointers

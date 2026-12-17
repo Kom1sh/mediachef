@@ -26,7 +26,7 @@ import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { emit, listen } from "@tauri-apps/api/event";
 
-type Phase = "listening" | "working" | "done";
+type Phase = "listening" | "working" | "done" | "permission";
 
 interface Status {
   phase: Phase;
@@ -48,6 +48,7 @@ const CAPTION: Record<Phase, string> = {
   listening: "Слушаю",
   working: "Расшифровываю",
   done: "Готово",
+  permission: "Диктовка · MediaChef",
 };
 
 /**
@@ -179,7 +180,7 @@ function Overlay() {
             />
             <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.2 }}>
               {CAPTION[status.phase]}
-              {status.phase!=="done"&&<span style={{color:"#bbb",fontWeight:400}}> · Esc — отменить</span>}
+              {(status.phase==="listening"||status.phase==="working")&&<span style={{color:"#bbb",fontWeight:400}}> · Esc — отменить</span>}
             </span>
             <span style={{ marginLeft: "auto" }}>
               {status.phase === "listening" ? <Meter level={status.level} /> : null}

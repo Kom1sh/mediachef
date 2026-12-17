@@ -103,6 +103,7 @@ pub const NOTCH_HEIGHT: f64 = 32.0;
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Phase {
+    Permission,
     /// Идёт запись.
     Listening,
     /// Запись кончилась, идёт расшифровка.

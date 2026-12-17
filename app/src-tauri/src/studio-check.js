@@ -215,6 +215,10 @@
 
     await click("#prefs");
     await modalSize("preferences");
+    await click("#about");
+    await modalSize("about");
+    assert(!$("#about").innerText.includes("MediaChef"), "version inside tab");
+    assert(document.title === "MediaChef", "constant window title");
     await esc(() => !$("dialog"), "close preferences");
 
     await log(["key-status", await invoke("dictation_status")]);

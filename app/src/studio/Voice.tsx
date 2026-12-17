@@ -1,6 +1,7 @@
 import { useWords } from "./words";
 import { isEscape } from "./escape";
 import { useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { Copy, Mic, Square, Play } from "lucide-react";
 import { Choice, speechLanguages, time } from "./shared";
@@ -108,10 +109,12 @@ export function Voice({
     };
     void refresh();
     const delayed = setTimeout(refresh, 600);
+    const sub = listen("dictation:permission-changed", refresh);
     window.addEventListener("focus", refresh);
     return () => {
       live = false;
       clearTimeout(delayed);
+      void sub.then((stop) => stop()).catch(() => {});
       window.removeEventListener("focus", refresh);
     };
   }, [d, phase, busy, wanted, report]);
@@ -214,7 +217,7 @@ export function Voice({
                 {w("Чтобы работала клавиша") + " "}
                 <kbd>{keys[wanted]}</kbd>
                 {w(
-                  ", включите MediaChef 1.0 в разделе «Универсальный доступ» и вернитесь сюда.",
+                  ", включите MediaChef в разделе «Универсальный доступ» и вернитесь сюда.",
                 ) + " "}
               </p>
             ) : active === wanted ? (
@@ -285,7 +288,7 @@ export function Voice({
             )}
             {denied && (
               <p className="error">
-                {w("Разрешите MediaChef 1.0 использовать микрофон.") + " "}
+                {w("Разрешите MediaChef использовать микрофон.") + " "}
               </p>
             )}
             {status?.microphone === "undetermined" && (

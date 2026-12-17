@@ -99,16 +99,12 @@ pub fn open_accessibility_settings() {
 #[cfg(not(target_os = "macos"))]
 pub fn open_accessibility_settings() {}
 
-/// Открывает раздел «Микрофон» системных настроек — те же два адреса, что и
-/// у «Универсального доступа», по той же причине.
+/// Open only the microphone pane and do it once per request.
 #[cfg(target_os = "macos")]
 pub fn open_microphone_settings() {
-    for url in [
-        "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Microphone",
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
-    ] {
-        let _ = std::process::Command::new("open").arg(url).spawn();
-    }
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+        .spawn();
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -322,7 +318,7 @@ pub fn ask_about_permission(app: &AppHandle, reason: PermissionReason) -> Permis
              1. Найдите там MediaChef и включите переключатель.\n\
              2. Перезапустите MediaChef — без перезапуска разрешение не подействует.\n\n\
              После обновления приложения это повторяется: macOS считает обновлённый MediaChef \
-             новым приложением. Проверьте доступ именно для MediaChef 1.0.\n\n\
+             новым приложением. Проверьте доступ именно для MediaChef.\n\n\
              Не нужна печать прямо в поле? Нажмите «Класть в буфер»: текст будет копироваться, \
              и вы вставите его сами через Cmd+V.",
             // Две кнопки, а не три. С тремя непонятно, какая из них какая:
@@ -337,7 +333,7 @@ pub fn ask_about_permission(app: &AppHandle, reason: PermissionReason) -> Permis
              1. Найдите там MediaChef и включите переключатель.\n\
              2. Перезапустите MediaChef — без перезапуска разрешение не подействует.\n\n\
              После обновления приложения это повторяется: macOS считает обновлённый MediaChef \
-             новым приложением. Проверьте доступ именно для MediaChef 1.0.",
+             новым приложением. Проверьте доступ именно для MediaChef.",
             // Одна кнопка: без разрешения не заработает ни триггер, ни печать,
             // и предлагать здесь буфер обмена было бы обманом.
             MessageDialogButtons::OkCustom(BTN_OK.into()),
@@ -426,8 +422,7 @@ pub fn ensure_microphone_access() -> Result<(), String> {
         "undetermined" => {}
         _ => {
             return Err(
-                "Нет доступа к микрофону. Разрешите его для MediaChef 1.0 в настройках macOS."
-                    .into(),
+                "Нет доступа к микрофону. Разрешите его для MediaChef в настройках macOS.".into(),
             )
         }
     }

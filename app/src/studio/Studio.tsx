@@ -2,6 +2,7 @@ import { words } from "./words";
 import { JobList, mergeJobs, active, retryInputs } from "./Jobs";
 import { appStorage, recordJobDone } from "../lib/ask";
 import { Preferences, Reminder, notifyDone } from "./Preferences";
+import { UpdatePrompt } from "./UpdatePrompt";
 import { useUpdater } from "../lib/useUpdater";
 import { LocaleProvider, resolveLocale, makeT, localeDir } from "../lib/i18n";
 import { applyTheme } from "../lib/theme";
@@ -63,6 +64,7 @@ import "./workspace.css";
 import "./native.css";
 import "./home.css";
 import "./restore.css";
+import "./dialogs.css";
 
 type Dialog =
   | "catalog"
@@ -132,6 +134,7 @@ export default function Studio() {
     cancelled = useRef(false),
     runningIds = useRef<number[]>([]);
   const overlayActive = useRef(false);
+  const [dictating, setDictating] = useState(false);
   const canDrop = useRef(false),
     importing = useRef(false);
   const importRef = useRef<(paths: string[]) => void>(() => {}),
@@ -178,6 +181,19 @@ export default function Studio() {
   const pendingCount = allJobs.filter(active).length;
   const canImport = !enqueuing && !loading && !voiceBusy;
   const locked = processing || loading || voiceBusy;
+  const updateBusy =
+    locked ||
+    dictating ||
+    pendingCount > 0 ||
+    Object.keys(downloads).length > 0 ||
+    models.some((m) => m.downloading);
+  const showUpdate =
+    updater.prompt === "manual" ||
+    (updater.prompt === "auto" &&
+      !panel &&
+      !updateBusy &&
+      !files.length &&
+      !voice);
   canDrop.current = canImport && !!selected;
   useEffect(() => {
     function menu(e: KeyboardEvent) {
@@ -267,6 +283,7 @@ export default function Studio() {
     const subs = [
       listen<boolean>("dictation:active", ({ payload }) => {
         overlayActive.current = payload;
+        if (!disposed) setDictating(payload);
       }),
 
       getCurrentWebview().onDragDropEvent(({ payload: e }) => {
@@ -292,7 +309,7 @@ export default function Studio() {
           if (s.notifications && !document.hasFocus()) {
             void getCurrentWindow()
               .setTitle(
-                w("Готово ·") + " " + fileName(j.output) + " — MediaChef 1.0.1",
+                w("Готово ·") + " " + fileName(j.output) + " — MediaChef",
               )
               .catch(() => {});
             void notifyDone(fileName(j.output), s);
@@ -323,7 +340,7 @@ export default function Studio() {
     ];
     const focus = () => {
       void getCurrentWindow()
-        .setTitle("MediaChef 1.0.1")
+        .setTitle("MediaChef")
         .catch(() => {});
     };
     window.addEventListener("focus", focus);
@@ -656,7 +673,7 @@ export default function Studio() {
         </button>
       </div>
     );
-  if (!settings || !selected) return <div className="boot">MediaChef 1.0.1</div>;
+  if (!settings || !selected) return <div className="boot">MediaChef</div>;
   const s = settings,
     r = selected;
   const p: Params = params[op] || defaults(r);
@@ -931,7 +948,9 @@ export default function Studio() {
           id="prefs"
           disabled={locked}
           data-update={
-            updater.state.kind === "found" || updater.state.kind === "ready"
+            updater.state.kind === "ready" ||
+            updater.state.kind === "downloading" ||
+            (updater.state.kind === "found" && !updater.dismissed)
           }
           title={t("navSettings")}
           className="quiet"
@@ -1097,6 +1116,8 @@ export default function Studio() {
       )}
       {panel && (
         <Modal
+          key={panel}
+          kind={panel}
           title={title[panel]}
           close={() => {
             resume.current = null;
@@ -1125,9 +1146,10 @@ export default function Studio() {
                   "Разметка фрагментов будет потеряна. Исходный файл останется на диске.",
                 ) + " "}
               </p>
-              <div className="row">
+              <div className="modalActions">
                 <button onClick={close}>{w("Остаться")}</button>
                 <button
+                  className="destructive"
                   id="confirmClose"
                   onClick={() =>
                     shelf.length ? returnToBatch() : replaceFiles([])
@@ -1141,13 +1163,16 @@ export default function Studio() {
           {panel === "clear" && (
             <>
               <p>{w("Исходные файлы останутся на диске.")}</p>
-              <button
-                className="primary"
-                id="confirm"
-                onClick={() => replaceFiles([])}
-              >
-                {w("Очистить") + " "}
-              </button>
+              <div className="modalActions">
+                <button onClick={close}>{w("Отмена")}</button>
+                <button
+                  className="destructive"
+                  id="confirm"
+                  onClick={() => replaceFiles([])}
+                >
+                  {w("Очистить") + " "}
+                </button>
+              </div>
             </>
           )}
           {panel === "add" && (
@@ -1160,6 +1185,7 @@ export default function Studio() {
                   : w("Можно обработать все файлы сразу или выбрать один.")}
               </p>
               <button
+                className="primary"
                 id="local"
                 onClick={() => {
                   close();
@@ -1191,7 +1217,7 @@ export default function Studio() {
               >
                 {w("Рядом с исходником") + " "}
               </button>
-              <button onClick={pickDir}>
+              <button className="primary" onClick={pickDir}>
                 <FolderOpen size={16} />
                 {w("Выбрать другую папку") + " "}
               </button>
@@ -1205,7 +1231,7 @@ export default function Studio() {
               openFolder={() => setPanel("folder")}
               updater={updater}
               report={report}
-              busy={pendingCount > 0}
+              busy={updateBusy}
             />
           )}
           {panel === "models" && (
@@ -1264,26 +1290,30 @@ export default function Studio() {
           )}
           {panel === "removeModel" && (
             <>
-              <p>{w("Будет удалена только копия модели в MediaChef 1.0.")}</p>
-              <button onClick={() => setPanel("models")}>{w("Отмена")}</button>
-              <button
-                className="error"
-                onClick={() =>
-                  ipc
-                    .deleteModel(remove)
-                    .then(ipc.getModels)
-                    .then((m) => {
-                      setModels(m);
-                      setPanel("models");
-                    })
-                    .catch((e) => {
-                      close();
-                      report(String(e));
-                    })
-                }
-              >
-                {w("Удалить") + " "}
-              </button>
+              <p>{w("Будет удалена только копия модели в MediaChef.")}</p>
+              <div className="modalActions">
+                <button onClick={() => setPanel("models")}>
+                  {w("Отмена")}
+                </button>
+                <button
+                  className="destructive"
+                  onClick={() =>
+                    ipc
+                      .deleteModel(remove)
+                      .then(ipc.getModels)
+                      .then((m) => {
+                        setModels(m);
+                        setPanel("models");
+                      })
+                      .catch((e) => {
+                        close();
+                        report(String(e));
+                      })
+                  }
+                >
+                  {w("Удалить") + " "}
+                </button>
+              </div>
             </>
           )}
           {panel === "download" && model && (
@@ -1322,13 +1352,9 @@ export default function Studio() {
           {notice && <p role="status">{notice}</p>}
         </Modal>
       )}
-      {!panel && !first && !voice && !notice && !loading && (
-        <Reminder
-          ask={ask}
-          hide={() => setAsk(false)}
-          u={updater}
-          prefs={() => setPanel("prefs")}
-        />
+      {showUpdate && <UpdatePrompt u={updater} busy={updateBusy} />}
+      {!showUpdate && !panel && !first && !voice && !notice && !loading && (
+        <Reminder ask={ask} hide={() => setAsk(false)} />
       )}
       {!panel && (loading || notice) && (
         <div role="status" id="notice" onClick={() => setNotice("")}>
