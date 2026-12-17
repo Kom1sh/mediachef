@@ -1,15 +1,17 @@
-**MediaChef 1.0.1**
+**MediaChef 1.0.2**
 
-- Если встреча начинается с долгой тишины, MediaChef определяет язык после паузы. Запись без звука и расшифровка из одних служебных меток больше не получают статус «Готово».
-- В SRT и WebVTT последняя реплика заканчивается в пределах записи или выбранного фрагмента. Если Whisper поместил последние слова за границу, они остаются в предыдущей реплике.
+- На Mac правый ⌥ запускает диктовку без перехода в окно MediaChef. Если не хватает доступа, приложение запросит его. Закрытие окна оставляет горячую клавишу включённой. Для выхода нажмите ⌘Q.
+- В настройках появились вкладки «Основные» и «О приложении». В названии окна больше нет номера версии.
+- При выходе новой версии можно прочитать список изменений, обновиться или пропустить только этот выпуск.
 
-Чтобы исправить ранее созданный TXT или файл субтитров, откройте исходную запись и запустите обработку заново.
+После обновления macOS может повторно запросить «Универсальный доступ» и микрофон. Разрешите их для MediaChef, вернитесь в поле ввода и нажмите правый ⌥. Второе нажатие завершит диктовку в режиме «Два нажатия».
 
 ---
 
-**MediaChef 1.0.1**
+**MediaChef 1.0.2**
 
-- MediaChef now detects the language after a long silent opening. Silent recordings and transcripts containing only non-speech markers no longer appear as completed jobs.
-- SRT and WebVTT captions now end within the recording or selected clip. Words placed beyond the end by Whisper are kept in the preceding cue.
+- On Mac, Right Option starts dictation without bringing the editor to the front. MediaChef requests missing permissions. Closing the window keeps the shortcut active. Press Command-Q to quit.
+- Settings now has General and About tabs. The window title no longer includes a version number.
+- When a new version is available, review the changes, update or skip just that release.
 
-To correct an existing transcript or subtitle file, open the original recording and run the task again.
+After updating, macOS may ask for Accessibility and Microphone access again. Allow both for MediaChef, return to your text field and press Right Option. In toggle mode, press it again to finish.

@@ -1,4 +1,4 @@
-MediaChef 1.0.1 (macOS, Apple Silicon)
+MediaChef 1.0.2 (macOS, Apple Silicon)
 ======================================
 
 ПЕРВЫЙ ЗАПУСК — СНЯТИЕ КАРАНТИНА
