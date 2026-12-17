@@ -295,6 +295,9 @@ const LOG_MAX_BYTES: u64 = 256 * 1024;
 fn trace(rt: &Runtime, line: &str) {
     use std::io::Write;
     let _ = (|| -> std::io::Result<()> {
+        if let Some(dir) = rt.log.parent().filter(|dir| !dir.exists()) {
+            std::fs::create_dir_all(dir)?;
+        }
         if std::fs::metadata(&rt.log).map(|m| m.len()).unwrap_or(0) > LOG_MAX_BYTES {
             let _ = std::fs::remove_file(&rt.log);
         }
@@ -348,7 +351,30 @@ pub fn apply(
         })
         .clone();
 
-    let result = apply_trigger(app, &rt);
+    register(app, &rt, false)
+}
+
+fn register(app: &AppHandle, rt: &Arc<Runtime>, retry: bool) -> Result<(), String> {
+    // Never reset a working trigger, including a recording that began while
+    // a second permissions check was in flight.
+    static REGISTRATION: Mutex<()> = Mutex::new(());
+    let _guard = REGISTRATION
+        .lock()
+        .map_err(|_| "Регистрация диктовки недоступна")?;
+    if retry && rt.active_key.lock().is_ok_and(|k| k.is_some()) {
+        return Ok(());
+    }
+    let result = apply_trigger(app, rt);
+    #[cfg(target_os = "macos")]
+    {
+        let pending = rt.settings.lock().ok().and_then(|s| {
+            let d = &s.dictation;
+            (result.is_err() && d.enabled)
+                .then(|| crate::modkey::Trigger::parse(&crate::modkey::native(&d.hotkey)))
+                .flatten()
+        });
+        crate::modkey::permission_monitor(app, pending);
+    }
     if let Ok(mut error) = rt.registration_error.lock() {
         *error = result.as_ref().err().cloned();
     }
@@ -510,6 +536,121 @@ fn apply_trigger(app: &AppHandle, rt: &Arc<Runtime>) -> Result<(), String> {
     Ok(())
 }
 
+pub fn retry_registration(app: &AppHandle) {
+    if let Some(rt) = RUNTIME.get() {
+        let _ = register(app, rt, true);
+    }
+}
+
+// Use the non-activating dictation panel, never the main window. The
+// native permission sheet may be suppressed by macOS after a previous denial.
+fn permission_hint(app: &AppHandle, text: &'static str) {
+    static SHOWING: AtomicBool = AtomicBool::new(false);
+    if overlay_active() || SHOWING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        overlay::show(&app, |line| {
+            if let Some(rt) = RUNTIME.get() {
+                trace(rt, line);
+            }
+        });
+        let status = overlay::Status {
+            phase: overlay::Phase::Permission,
+            level: 0.,
+            text: text.into(),
+        };
+        for _ in 0..40 {
+            if overlay_active() {
+                break;
+            }
+            overlay::update(&app, &status);
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        if !overlay_active() {
+            overlay::hide(&app);
+        }
+        SHOWING.store(false, Ordering::Release);
+    });
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn show_permissions(app: &AppHandle) {
+    static WAITING: AtomicBool = AtomicBool::new(false);
+    let Some(rt) = RUNTIME.get() else { return };
+    if rt.active_key.lock().is_ok_and(|v| v.is_some())
+        || !rt.settings.lock().is_ok_and(|s| s.dictation.enabled)
+    {
+        return;
+    }
+    trace(rt, "Запрос настройки доступа к диктовке");
+    if std::env::var("MEDIACHEF_SELFTEST").as_deref() == Ok("keys") {
+        permission_hint(app, "Проверка горячей клавиши без записи звука");
+        return;
+    }
+    if !deliver::can_paste() {
+        permission_hint(app, "Включите MediaChef в разделе «Универсальный доступ» для горячей клавиши и вставки текста.");
+        deliver::request_accessibility_prompt();
+    }
+    if WAITING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        // Reactivate without making the user return to the window. No audio
+        // is captured during setup, even when both permissions are granted.
+        for _ in 0..240 {
+            if !rt.settings.lock().is_ok_and(|s| s.dictation.enabled) {
+                break;
+            }
+            if deliver::can_paste() {
+                if let Err(e) = register(&app, rt, true) {
+                    trace(rt, &e);
+                    permission_hint(&app, "Не удалось подключить клавишу. Проверьте доступ и перезапустите MediaChef.");
+                } else if deliver::microphone_status() != "authorized" {
+                    request_microphone(&app, rt);
+                } else {
+                    let _ = app.emit_to("main", "dictation:permission-changed", ());
+                    deliver::notify(
+                        &app,
+                        "Диктовка",
+                        "Клавиша подключена. Вернитесь в поле ввода и нажмите её ещё раз.",
+                    );
+                }
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(500));
+        }
+        WAITING.store(false, Ordering::Release);
+    });
+}
+
+fn request_microphone(app: &AppHandle, rt: &Arc<Runtime>) {
+    static REQUESTING: AtomicBool = AtomicBool::new(false);
+    if REQUESTING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let app = app.clone();
+    let rt = rt.clone();
+    std::thread::spawn(move || {
+        match deliver::ensure_microphone_access() {
+            Ok(()) => deliver::notify(
+                &app,
+                "Диктовка",
+                "Микрофон доступен. Нажмите горячую клавишу ещё раз.",
+            ),
+            Err(_) => permission_hint(&app, "Включите микрофон для MediaChef в настройках macOS в разделе «Конфиденциальность и безопасность» → «Микрофон»."),
+        }
+        REQUESTING.store(false, Ordering::Release);
+        let _ = app.emit_to("main", "dictation:permission-changed", ());
+        trace(
+            &rt,
+            &format!("Доступ к микрофону: {}", deliver::microphone_status()),
+        );
+    });
+}
+
 /// Один шаг машины плюс исполнение того, что она велела.
 pub(crate) fn handle(app: &AppHandle, event: Event, with_enter: bool) {
     let Some(rt) = RUNTIME.get().cloned() else {
@@ -523,23 +664,11 @@ pub(crate) fn handle(app: &AppHandle, event: Event, with_enter: bool) {
     if event == Event::Pressed && rt.active_key.lock().map_or(true, |v| v.is_none()) {
         return;
     }
-    if event == Event::Pressed && deliver::microphone_status() != "authorized" {
-        let app = app.clone();
-        let rt = rt.clone();
-        std::thread::spawn(move || {
-            match deliver::ensure_microphone_access() {
-                Ok(()) => deliver::notify(
-                    &app,
-                    "Диктовка",
-                    "Микрофон доступен. Нажмите горячую клавишу ещё раз.",
-                ),
-                Err(e) => deliver::notify(&app, "Диктовка", &e),
-            }
-            trace(
-                &rt,
-                &format!("Доступ к микрофону: {}", deliver::microphone_status()),
-            );
-        });
+    if event == Event::Pressed
+        && rt.state.lock().is_ok_and(|st| *st == State::Idle)
+        && deliver::microphone_status() != "authorized"
+    {
+        request_microphone(app, &rt);
         return;
     }
     let mode = rt
@@ -586,7 +715,7 @@ fn install_modifier_trigger(
     }
     if !deliver::can_paste() {
         return Err(format!(
-            "Для клавиши «{}» включите «Универсальный доступ» для MediaChef 1.0.",
+            "Для клавиши «{}» включите «Универсальный доступ» для MediaChef.",
             trigger.describe()
         ));
     }

@@ -380,11 +380,9 @@ fn dictation_open_accessibility() {
     deliver::open_accessibility_settings();
 }
 
-/// Открывает раздел «Микрофон» системных настроек — кнопка на вкладке
-/// диктовки рядом с состоянием разрешения.
 #[tauri::command(async)]
-fn dictation_retry(app: AppHandle, state: State<AppState>) -> dictation::Status {
-    let _ = dictation::apply(&app, state.settings.clone(), models_dir(&app));
+fn dictation_retry(app: AppHandle) -> dictation::Status {
+    dictation::retry_registration(&app);
     dictation::status()
 }
 

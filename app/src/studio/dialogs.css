@@ -1,0 +1,469 @@
+/* One window frame for settings, task dialogs and the updater. */
+dialog[open] {
+  --h: 36px;
+  --surface: light-dark(#f4f6f5, #171717);
+  --edge: light-dark(#dce2df, #383838);
+  --muted: light-dark(#506059, #b8bdbb);
+  width: min(440px, 92vw);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  background: light-dark(white, #202020);
+  border: 1px solid light-dark(#cfd7d2, #414141);
+  padding: 20px 24px 24px;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 62px #0004,
+    0 4px 14px #0002;
+  gap: 16px;
+  overflow-wrap: break-word;
+  text-align: start;
+}
+dialog::backdrop {
+  background: light-dark(#0a151141, #0009);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+dialog[open] > .modalHead {
+  margin-inline-end: -6px;
+  gap: 12px;
+}
+.modalHead .modalTitle {
+  flex: 1;
+  min-width: 0;
+}
+.modalTitle p,
+.aboutVersion small {
+  margin-top: 3px;
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.modalHead .modalTitle h2 {
+  text-align: start;
+  font-size: 20px;
+  letter-spacing: -0.55px;
+  font-weight: 700;
+}
+.modalHead .modalClose {
+  border-radius: 8px;
+  color: var(--muted);
+}
+dialog[open] > p {
+  color: var(--dim);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+dialog[open] > .break,
+dialog[open] details pre {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  user-select: text;
+}
+dialog[open] > details > summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+dialog[open] details pre {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+dialog[open] > button,
+.modalActions button,
+.versionCheck button {
+  min-height: var(--h);
+  height: auto;
+  padding: 8px 14px;
+  white-space: normal;
+  line-height: 1.35;
+}
+dialog[open] .primary {
+  min-height: 38px;
+  font-weight: 700;
+  font-size: 14px;
+}
+dialog[open] .modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+  margin-top: 4px;
+  flex: none;
+}
+.modalActions button {
+  min-width: 100px;
+}
+.modalActions .destructive {
+  border-color: light-dark(#d22f27, #f58b82);
+  background: light-dark(#c13228, #fa968b);
+  color: light-dark(white, #371615);
+}
+.modalActions .destructive:hover {
+  background: light-dark(#ad211c, #ffaaa0);
+}
+dialog[open][data-kind="add"] > #sample {
+  margin-top: -6px;
+}
+dialog[open]:has(#preferences),
+dialog[open]:has(.modelList),
+dialog[open][data-kind="update"] {
+  width: min(514px, 94vw);
+}
+dialog[open]:has(#preferences) {
+  padding-bottom: 18px;
+}
+#preferences {
+  gap: 8px;
+}
+#preferences .tabs {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+#preferences .tabs button {
+  height: 32px;
+  border-radius: 6px;
+  gap: 7px;
+  line-height: 1.2;
+}
+#preferences .tabs button[aria-pressed="true"] {
+  background: light-dark(white, #353535);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002;
+}
+#preferences .tabs button[aria-pressed="true"] svg {
+  color: var(--accent, #83e5b3);
+}
+.prefBody,
+.prefBody > *,
+.versionCheck > div,
+.feedbackList {
+  min-width: 0;
+}
+.prefBody > * {
+  padding-block: 13px;
+  border-bottom: 1px solid var(--edge);
+}
+.prefBody > :last-child {
+  padding-bottom: 4px;
+  border: 0;
+}
+#preferences .choice,
+#preferences .notifyRow {
+  color: var(--ink);
+  font-weight: 600;
+  gap: 16px;
+}
+#preferences .choice {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+#preferences .prefFolder {
+  width: 100%;
+  padding-inline: 12px;
+}
+#preferences .control select,
+#preferences .prefFolder {
+  font-size: 13px;
+}
+#preferences .notifyRow {
+  min-height: 48px;
+  cursor: pointer;
+}
+#preferences .notifyRow input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 21px;
+  padding: 2px;
+  margin: 0;
+  background: light-dark(#738178, #666);
+  border: none;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  flex: none;
+}
+#preferences .notifyRow input::after {
+  content: "";
+  width: 17px;
+  height: 17px;
+  background: white;
+  box-shadow: 0 1px 3px #0003;
+  border-radius: 50%;
+}
+#preferences .notifyRow input:checked {
+  background: light-dark(#117747, #29b977);
+  justify-content: flex-end;
+}
+#preferences .workerField small {
+  display: block;
+  margin-top: 3px;
+}
+#preferences .aboutVersion {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 0 18px;
+}
+.aboutVersion strong {
+  font:
+    600 16px/1.35 Unbounded,
+    sans-serif;
+  letter-spacing: -0.55px;
+}
+#preferences .versionCheck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 78px;
+}
+#preferences #updateStatus:not(:empty) {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+#preferences .versionCheck button {
+  font-size: 13px;
+  max-width: 48%;
+}
+.feedbackList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.feedbackList h3 {
+  font-size: 14px;
+  margin: 3px 0 7px;
+}
+.feedbackList button {
+  height: auto;
+  min-height: 40px;
+  padding: 8px;
+  color: var(--ink);
+  border: none;
+  background: none;
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+  margin-inline: -8px;
+  gap: 11px;
+  font-weight: 500;
+}
+.feedbackList button svg {
+  color: var(--muted);
+}
+.feedbackList button svg:last-child {
+  margin-inline-start: auto;
+}
+.feedbackList button:hover {
+  background: var(--field);
+}
+.feedbackList button:hover svg {
+  color: var(--accent, #83e5b3);
+}
+dialog[open][data-kind="update"] {
+  gap: 20px;
+  padding-top: 24px;
+}
+dialog[data-kind="update"] .modalHead {
+  align-items: center;
+}
+dialog[data-kind="update"] .modalTitle p {
+  direction: ltr;
+}
+dialog[data-kind="update"] .modalActions {
+  margin: 0;
+}
+dialog[data-kind="update"] .error {
+  min-height: 0;
+  max-height: 180px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.releaseNotes {
+  min-height: 0;
+  overflow: auto;
+  max-height: min(42vh, 360px);
+  overscroll-behavior: contain;
+}
+.releaseNotes h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.releaseNotes p {
+  line-height: 1.55;
+  font-size: 14px;
+  color: light-dark(#3e4a43, #d2d5d4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.releaseNotes p + p {
+  margin-top: 10px;
+}
+.releaseNotes .bullet {
+  position: relative;
+  padding-inline-start: 17px;
+}
+.releaseNotes .bullet::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent, #6addaa);
+}
+.updateProgress {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+.updateProgress div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.updateProgress b {
+  font-variant-numeric: tabular-nums;
+}
+dialog[open] progress {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border: none;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--edge);
+}
+dialog[open] progress::-webkit-progress-bar {
+  background: var(--edge);
+}
+dialog[open] progress::-webkit-progress-value {
+  background: light-dark(#118f59, #36ce85);
+  border-radius: 4px;
+}
+dialog[open] progress:indeterminate {
+  appearance: auto;
+  accent-color: var(--green);
+}
+dialog[open].library {
+  width: min(614px, 94vw);
+}
+dialog[open].library .catalog {
+  height: min(542px, calc(100dvh - 140px));
+}
+dialog[open] .row.model {
+  grid-template-columns: minmax(0, 1fr) auto minmax(116px, auto);
+  gap: 10px;
+  min-height: 64px;
+}
+dialog[open] .modelState {
+  min-width: 0;
+  line-height: 1.3;
+}
+dialog[open] .modelState progress {
+  width: 96px;
+}
+dialog[open] .model button {
+  min-height: 34px;
+  height: auto;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 6px 10px;
+}
+dialog[open] .modelName {
+  line-height: 1.3;
+  gap: 4px;
+}
+dialog[open] .modelName small {
+  color: var(--muted);
+}
+dialog[open]:has(#jobList) {
+  width: min(670px, 94vw);
+  padding-bottom: 14px;
+}
+#jobList > p:only-child {
+  border-top: 1px solid var(--edge);
+  padding: 24px 0 16px;
+  text-align: center;
+}
+dialog[open]:has(#textResult) {
+  width: min(700px, 91vw);
+}
+dialog[open]:has(#previewgif) {
+  width: min(620px, 92vw);
+}
+dialog[open] #previewgif {
+  max-width: 100%;
+  object-fit: contain;
+}
+[dir="rtl"] #preferences .control {
+  direction: rtl;
+}
+[dir="rtl"] #preferences .control svg {
+  right: auto;
+  left: 12px;
+}
+[dir="rtl"] #preferences .control select {
+  padding-inline: 12px 36px;
+}
+[dir="rtl"] .prefFolder svg,
+[dir="rtl"] .feedbackList svg:last-child {
+  transform: scaleX(-1);
+}
+@media (max-height: 650px) {
+  dialog[open] {
+    gap: 12px;
+    padding: 16px 20px 18px;
+  }
+  .prefBody > * {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 500px) {
+  dialog[open] {
+    padding-inline: 16px;
+  }
+  #preferences .choice {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+  dialog[open] .row.model {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .modelName {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .modelState {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .model button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+
+[dir="rtl"] dialog[data-kind="update"] .modalTitle p {
+  text-align: right;
+}
+.releaseNotes p {
+  text-align: start;
+}
+dialog[open][data-kind="update"] > .error {
+  color: light-dark(#982717, #ffaf9e);
+}
+#preferences .prefFolder {
+  height: var(--h);
+}

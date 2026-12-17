@@ -165,11 +165,17 @@ export function Modal({
   children,
   close,
   wide = false,
+  kind,
+  icon,
+  subtitle,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   wide?: boolean;
+  kind?: string;
+  icon?: ReactNode;
+  subtitle?: string;
 }) {
   const w = useWords();
   const ref = useRef<HTMLDialogElement>(null);
@@ -185,6 +191,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-label={title}
+      data-kind={kind}
       tabIndex={-1}
       className={wide ? "library" : ""}
       onKeyDownCapture={(e) => {
@@ -199,8 +206,11 @@ export function Modal({
       }}
     >
       <div className="row modalHead">
-        <h2>{title}</h2>
-        <span className="space" />
+        {icon}
+        <div className="modalTitle">
+          <h2>{title}</h2>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
         <button
           className="quiet modalClose"
           onClick={close}

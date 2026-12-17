@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "MediaChef 1.0.1",
+        "title": "MediaChef",
         "width": 1180,
         "height": 792,
         "minWidth": 760,
@@ -40,6 +40,7 @@
       "binaries/whisper-cli"
     ],
     "macOS": {
+      "signingIdentity": "-",
       "infoPlist": "Info.plist"
     },
     "icon": [
