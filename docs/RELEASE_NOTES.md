@@ -1,17 +1,17 @@
-**MediaChef 1.0.2**
+**MediaChef 1.0.3**
 
-- На Mac правый ⌥ запускает диктовку без перехода в окно MediaChef. Если не хватает доступа, приложение запросит его. Закрытие окна оставляет горячую клавишу включённой. Для выхода нажмите ⌘Q.
-- В настройках появились вкладки «Основные» и «О приложении». В названии окна больше нет номера версии.
-- При выходе новой версии можно прочитать список изменений, обновиться или пропустить только этот выпуск.
+- Исправили проверку свободного места. Раньше даже для короткого фрагмента программа могла потребовать вдвое больше места, чем весит вся запись.
+- При сжатии до заданного размера MediaChef учитывает выбранный лимит. При экспорте MP3 и WAV оценка зависит от длительности и параметров звука.
+- Сообщения о нехватке места переведены на все 10 языков. Когда размер результата можно оценить, видно, сколько места нужно и сколько доступно.
 
-После обновления macOS может повторно запросить «Универсальный доступ» и микрофон. Разрешите их для MediaChef, вернитесь в поле ввода и нажмите правый ⌥. Второе нажатие завершит диктовку в режиме «Два нажатия».
+На Mac после обновления система может повторно запросить разрешения для диктовки.
 
 ---
 
-**MediaChef 1.0.2**
+**MediaChef 1.0.3**
 
-- On Mac, Right Option starts dictation without bringing the editor to the front. MediaChef requests missing permissions. Closing the window keeps the shortcut active. Press Command-Q to quit.
-- Settings now has General and About tabs. The window title no longer includes a version number.
-- When a new version is available, review the changes, update or skip just that release.
+- Fixed a disk space check that could require twice the size of an entire recording even when exporting a short clip.
+- Compression to a target size now uses the selected limit. MP3 and WAV estimates use duration and audio settings.
+- Disk space messages are available in all 10 languages. When MediaChef can estimate the output size, it shows both the space needed and the space available.
 
-After updating, macOS may ask for Accessibility and Microphone access again. Allow both for MediaChef, return to your text field and press Right Option. In toggle mode, press it again to finish.
+On macOS, you may need to grant dictation permissions again after updating.

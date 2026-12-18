@@ -156,6 +156,11 @@ def announce():
     statuses = f"{repo}/statuses/{sha}"
     github(statuses, {"context": context, "state": "pending", "description": "Sending the Telegram post"})
     summaries = {
+        "v1.0.3": (
+            "MediaChef no longer asks for twice the size of your entire video when you export a short clip. "
+            "Size-limited compression now uses your target size, and audio exports account for duration. "
+            "Disk space messages are available in all 10 languages."
+        ),
         "v1.0.0": (
             "Drop in a recording and choose a task in Auto mode. "
             "Transcribe audio or video, select a clip on the timeline, and retry just the files that need it."
