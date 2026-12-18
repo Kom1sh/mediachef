@@ -146,7 +146,7 @@ export function Batch({
                         ? "lit"
                         : ""
                 }
-                title={j?.error || ""}
+                title={j?.error ? problemText(j.error, w) : ""}
               >
                 {withinLimit(j) ? w("Пропущено") : w(status(j))}
               </span>

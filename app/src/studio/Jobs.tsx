@@ -16,6 +16,22 @@ export function problemText(
   error: string,
   w: (s: string) => string = (s) => s,
 ) {
+  const space = error.match(
+    /^not enough disk space: need ~(\d+)MB, available (\d+)MB in /,
+  );
+  if (space)
+    return w(
+      "Для сохранения нужно около {need} МБ, свободно {free} МБ. Выберите другую папку или освободите место.",
+    )
+      .replace("{need}", space[1])
+      .replace("{free}", space[2]);
+  if (
+    error.startsWith("not enough disk space:") ||
+    error === "Not enough disk space for the output file."
+  )
+    return w(
+      "Недостаточно места на диске. Освободите место или выберите другую папку.",
+    );
   const size = error.match(/already ([\d.]+) MB .*within the ([\d.]+) MB/);
   if (size) return w("Уже подходит по размеру (") + size[2] + " " + w("МБ).");
   if (
@@ -89,7 +105,7 @@ export function JobActions({ job: j }: { job: JobView }) {
           <button
             title={t("reportError")}
             aria-label={t("reportError")}
-            onClick={() => openFeedbackForm(locale, "error")}
+            onClick={() => openFeedbackForm(locale, `error:${j.recipe_id}`)}
           >
             <MessageSquareWarning size={16} />
           </button>
