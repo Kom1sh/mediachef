@@ -38,6 +38,20 @@ describe("Studio queue", () => {
     expect(problemText("No speech detected in the file.")).toContain("Речь");
     expect(problemText("no_speech: nothing recognisable")).toContain("Речь");
   });
+  it.each(LOCALES)("explains low disk space in %s", (locale) => {
+    const w = words(locale);
+    const space = problemText(
+      "not enough disk space: need ~25MB, available 12MB in D:\\exports",
+      w,
+    );
+    expect(space).toContain("25");
+    expect(space).toContain("12");
+    expect(space).not.toMatch(/exports|\{need\}|\{free\}/);
+    if (locale !== "ru") expect(space).not.toMatch(/[а-яё]/i);
+    if (locale === "ar") expect(space).toContain("ميغابايت");
+    expect(problemText("not enough disk space: disk full in D:\\exports", w))
+      .toEqual(problemText("Not enough disk space for the output file.", w));
+  });
   it.each(LOCALES)("localizes the new workspace in %s", (locale) => {
     const w = words(locale);
     for (const text of [
