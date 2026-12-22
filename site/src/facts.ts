@@ -43,11 +43,11 @@ export const AUTHOR = {
 export const authorName = (locale: string) => (locale === "ru" ? AUTHOR.name : AUTHOR.latin);
 
 export const FACTS = {
-  version: "1.0.2",
+  version: "1.0.3",
   // Дата последней правки текстов — уезжает в <lastmod> sitemap.xml.
   // Меняется вручную вместе с содержимым, а не при каждой пересборке:
   // «сегодня» в lastmod у неизменившейся страницы Google просто перестаёт верить.
-  updated: "2026-12-17",
+  updated: "2026-12-22",
   recipeCount: 19,
   modelCount: 4,
   platformCount: 3,
