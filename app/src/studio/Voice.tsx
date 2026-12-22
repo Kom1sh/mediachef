@@ -10,7 +10,6 @@ import {
   revealFile,
   getInputDevices,
   openMicrophoneSettings,
-  openAccessibilitySettings,
 } from "../lib/ipc";
 import {
   hotkeysFor,
@@ -30,6 +29,7 @@ type Props = {
   save: (s: AppSettings) => Promise<void>;
   models: ModelView[];
   openModels: () => void;
+  openAccess: () => void;
   onBusy: (v: boolean) => void;
   report: (s: string) => void;
 };
@@ -40,6 +40,7 @@ export function Voice({
   save,
   models,
   openModels,
+  openAccess,
   onBusy,
   report,
 }: Props) {
@@ -264,16 +265,20 @@ export function Voice({
                 {status?.registration_error || w("Проверяем горячую клавишу…")}
               </p>
             )}
-            {d.enabled && needsAccess && (
+            {OS === "macos" && status && (
               <button
                 className="quiet"
-                id="allowKey"
-                onClick={openAccessibilitySettings}
+                id="restoreAccess"
+                onClick={openAccess}
+                disabled={busy}
               >
-                {w("Открыть «Универсальный доступ»") + " "}
+                {(d.enabled && needsAccess) ||
+                status.microphone !== "authorized"
+                  ? w("Восстановить разрешения")
+                  : w("Разрешения диктовки")}
               </button>
             )}
-            {d.enabled && !active && (
+            {d.enabled && !active && OS !== "macos" && (
               <button
                 className="quiet"
                 id="retryKey"

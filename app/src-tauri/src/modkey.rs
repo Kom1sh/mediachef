@@ -250,7 +250,7 @@ pub fn plugin_fallback(hotkey: &str) -> String {
 }
 
 #[cfg(target_os = "macos")]
-pub use tap::configure;
+pub use tap::{configure, listening};
 
 #[cfg(target_os = "macos")]
 pub use permissions::permission_monitor;
@@ -284,6 +284,7 @@ mod tap {
             user_info: *mut c_void,
         ) -> *mut c_void;
         fn CGEventTapEnable(tap: *mut c_void, enable: bool);
+        fn CGEventTapIsEnabled(tap: *mut c_void) -> bool;
         fn CGEventGetIntegerValueField(event: *mut c_void, field: u32) -> i64;
         fn CGEventGetFlags(event: *mut c_void) -> u64;
     }
@@ -368,6 +369,14 @@ mod tap {
             let _ = tx.send(ev);
         }
         event
+    }
+
+    pub fn listening() -> bool {
+        let tap = TAP.load(Ordering::Relaxed);
+        // The tap lives for the process lifetime, even while disabled.
+        ENABLED.load(Ordering::Relaxed)
+            && tap != 0
+            && unsafe { CGEventTapIsEnabled(tap as *mut c_void) }
     }
 
     /// Включает триггер (`Some`) или выключает перехватчик (`None`).

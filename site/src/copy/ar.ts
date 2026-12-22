@@ -101,7 +101,7 @@ export const ui = {
   engineRows: [
     { k: `FFmpeg ${FACTS.ffmpeg}`, v: "التحويل · GPL v3" },
     { k: `whisper.cpp ${FACTS.whisper}`, v: "التعرّف على الكلام · MIT" },
-    { k: "macOS · Windows · Linux", v: "dmg ~89 MB · مثبّت ~104 MB · AppImage ~204 MB · deb ~141 MB" },
+    { k: "macOS · Windows · Linux", v: "dmg ~88 MB · مثبّت ~104 MB · AppImage ~204 MB · deb ~141 MB" },
   ],
   ossNotice: "الإصدارات والتراخيص الدقيقة لكل ما هو مضمّن — NOTICE.md",
   faqTitle: "أسئلة شائعة",

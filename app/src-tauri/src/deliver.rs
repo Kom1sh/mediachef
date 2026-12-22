@@ -81,19 +81,9 @@ pub fn can_paste() -> bool {
 /// путь туда достаточно длинный, чтобы человек по дороге передумал.
 #[cfg(target_os = "macos")]
 pub fn open_accessibility_settings() {
-    // Два адреса, а не один, и оба пробуются по очереди. Идентификатор раздела
-    // менялся: `com.apple.preference.security` — язык старой «Системных
-    // настроек», `com.apple.settings.PrivacySecurity.extension` — нынешней.
-    // Какой сработает, зависит от версии macOS, а `open` про неудачу молчит:
-    // он возвращает ноль, даже когда раздел не раскрылся. Поэтому не выбираем,
-    // а зовём оба — лишний вызов ничего не портит, а промах оставил бы человека
-    // перед окном с инструкцией и без настроек.
-    for url in [
-        "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-    ] {
-        let _ = std::process::Command::new("open").arg(url).spawn();
-    }
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        .spawn();
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -417,6 +407,12 @@ pub fn ensure_microphone_access() -> Result<(), String> {
     extern "C" {
         static AVMediaTypeAudio: *const AnyObject;
     }
+    // A hotkey and the recovery panel may observe the same new AX grant.
+    // Only the first may start a microphone permission request.
+    static REQUEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _lock = REQUEST
+        .lock()
+        .map_err(|_| "Microphone permission check failed")?;
     match microphone_status() {
         "authorized" => return Ok(()),
         "undetermined" => {}

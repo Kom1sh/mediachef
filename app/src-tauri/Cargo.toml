@@ -1,6 +1,6 @@
 [package]
 name = "mediachef"
-version = "1.0.2"
+version = "1.0.3"
 description = "FFmpeg for humans + local transcription"
 authors = ["Egor Protasov <hello@mediachef.app>"]
 homepage = "https://mediachef.app"

@@ -1,6 +1,6 @@
 cask "mediachef" do
-  version "1.0.2"
-  sha256 "dc8d1af67e0d9cd1b8f3de5f5ccc2e8b044fd53d295bd5d65d7abc7a046b7a00"
+  version "1.0.3"
+  sha256 "094d13c63440ace9c8b514fcb6e004c07998fd28a1adbb28edd93f7e389db7bc"
 
   url "https://github.com/Kom1sh/mediachef/releases/download/v#{version}/MediaChef-#{version}-macos-arm64.zip"
   name "MediaChef"

@@ -1,3 +1,4 @@
+import { PermissionCheck, usePermissionCheck } from "./PermissionCheck";
 import { words } from "./words";
 import { JobList, mergeJobs, active, retryInputs } from "./Jobs";
 import { appStorage, recordJobDone } from "../lib/ask";
@@ -103,6 +104,11 @@ export default function Studio() {
   const t = makeT(locale);
   const w = words(locale);
   const updater = useUpdater();
+  const access = usePermissionCheck(
+    settings?.dictation,
+    updater.current,
+    models.some((m) => m.installed),
+  );
   const [ask, setAsk] = useState(false);
   const seen = useRef(new Set<number>());
   const starts = useRef(new Map<number, number>());
@@ -194,6 +200,11 @@ export default function Studio() {
       !updateBusy &&
       !files.length &&
       !voice);
+  const showAccess =
+    access.dialog &&
+    !panel &&
+    !showUpdate &&
+    (access.dialog === "manual" || (!updateBusy && !first));
   canDrop.current = canImport && !!selected;
   useEffect(() => {
     function menu(e: KeyboardEvent) {
@@ -1003,6 +1014,7 @@ export default function Studio() {
           openModels={() => setPanel("models")}
           report={report}
           onBusy={setVoiceBusy}
+          openAccess={access.open}
         />
       ) : !first ? (
         <Home
@@ -1352,10 +1364,22 @@ export default function Studio() {
           {notice && <p role="status">{notice}</p>}
         </Modal>
       )}
-      {showUpdate && <UpdatePrompt u={updater} busy={updateBusy} />}
-      {!showUpdate && !panel && !first && !voice && !notice && !loading && (
-        <Reminder ask={ask} hide={() => setAsk(false)} />
+      {showAccess && (
+        <PermissionCheck
+          d={s.dictation}
+          afterUpdate={access.dialog === "upgrade"}
+          busy={updateBusy}
+          close={access.close}
+        />
       )}
+      {showUpdate && <UpdatePrompt u={updater} busy={updateBusy} />}
+      {!showAccess &&
+        !showUpdate &&
+        !panel &&
+        !first &&
+        !voice &&
+        !notice &&
+        !loading && <Reminder ask={ask} hide={() => setAsk(false)} />}
       {!panel && (loading || notice) && (
         <div role="status" id="notice" onClick={() => setNotice("")}>
           {loading ? w("Проверка файлов…") : notice}

@@ -1,0 +1,48 @@
+dialog[open][data-kind="permissions"] {
+  width: min(530px, 94vw);
+  gap: 16px;
+}
+dialog[data-kind="permissions"] .modalHead > svg {
+  color: var(--accent, #83e5b3);
+}
+dialog[data-kind="permissions"] .modalActions {
+  margin: 0;
+}
+dialog[data-kind="permissions"] .modalActions button {
+  max-width: 100%;
+  min-width: 0;
+}
+.permissionList {
+  border-block: 1px solid var(--edge);
+}
+.permissionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 12px;
+}
+.permissionRow + .permissionRow {
+  border-top: 1px solid var(--edge);
+}
+.permissionRow b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: light-dark(#854611, #ffcc88);
+  font-size: 13px;
+  font-weight: 600;
+}
+.permissionRow b[data-ok="true"] {
+  color: var(--accent, #83e5b3);
+}
+dialog[data-kind="permissions"] .error {
+  color: light-dark(#982717, #ffaf9e);
+}
+#voice .hotkeyState #restoreAccess {
+  white-space: normal;
+  height: auto;
+  min-height: 28px;
+  padding-block: 3px;
+  text-align: start;
+}

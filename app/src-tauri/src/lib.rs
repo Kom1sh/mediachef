@@ -4,6 +4,8 @@ mod disk;
 pub mod mic;
 pub mod modkey;
 pub mod overlay;
+#[cfg(target_os = "macos")]
+mod permission_repair;
 pub mod queue;
 pub mod settings;
 mod studio;
@@ -1029,6 +1031,10 @@ pub fn run() {
             system_locale,
             platform_info,
             dictation_status,
+            #[cfg(target_os = "macos")]
+            permission_repair::dictation_repair,
+            #[cfg(target_os = "macos")]
+            permission_repair::dictation_request_microphone,
             dictation_retry,
             dictation_open_accessibility,
             dictation_open_microphone,

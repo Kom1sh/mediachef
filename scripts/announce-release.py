@@ -126,6 +126,9 @@ def latest_status(commit_path, context):
 
 def announce():
     tag = os.environ.get("GITHUB_REF_NAME", "")
+    if tag == "v1.0.3":
+        print("No Telegram announcement for 1.0.3.")
+        return
     if os.environ.get("GITHUB_REF_TYPE") != "tag" or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
         print("Only stable release tags are announced.")
         return

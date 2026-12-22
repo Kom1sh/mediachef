@@ -361,7 +361,7 @@ fn register(app: &AppHandle, rt: &Arc<Runtime>, retry: bool) -> Result<(), Strin
     let _guard = REGISTRATION
         .lock()
         .map_err(|_| "Регистрация диктовки недоступна")?;
-    if retry && rt.active_key.lock().is_ok_and(|k| k.is_some()) {
+    if retry && (overlay_active() || active_registration(rt).is_some()) {
         return Ok(());
     }
     let result = apply_trigger(app, rt);
@@ -598,7 +598,10 @@ pub(crate) fn show_permissions(app: &AppHandle) {
             let trusted = deliver::request_accessibility_prompt();
             trace(rt, &format!("Запрошен Универсальный доступ: {trusted}"));
         } else {
-            permission_hint(app, "macOS не дала доступ. Если MediaChef уже включён в «Универсальном доступе», удалите его из списка и добавьте заново.");
+            permission_hint(
+                app,
+                "В MediaChef откройте «Диктовка» → «Восстановить разрешения».",
+            );
         }
     }
     if WAITING.swap(true, Ordering::AcqRel) {
@@ -656,7 +659,7 @@ fn request_microphone(app: &AppHandle, rt: &Arc<Runtime>) {
                 if previously_denied && !rt.asked_microphone.swap(true, Ordering::AcqRel) {
                     deliver::open_microphone_settings();
                 }
-                permission_hint(&app, "Включите MediaChef в настройках macOS → Конфиденциальность и безопасность → Микрофон.");
+                permission_hint(&app, "Проверьте микрофон в настройках macOS или откройте «Диктовка» → «Восстановить разрешения» в MediaChef.");
             }
         }
         REQUESTING.store(false, Ordering::Release);
@@ -1219,12 +1222,21 @@ pub struct Status {
     pub wayland: bool,
 }
 
+fn active_registration(rt: &Runtime) -> Option<String> {
+    let key = rt.active_key.lock().ok()?.clone()?;
+    #[cfg(target_os = "macos")]
+    if crate::modkey::Trigger::parse(&key).is_some()
+        && (!deliver::can_paste() || !crate::modkey::listening())
+    {
+        return None;
+    }
+    Some(key)
+}
+
 /// Снимок состояния для вкладки. Пустой путь — рантайм ещё не создан.
 pub fn status() -> Status {
     Status {
-        active_key: RUNTIME
-            .get()
-            .and_then(|rt| rt.active_key.lock().ok()?.clone()),
+        active_key: RUNTIME.get().and_then(|rt| active_registration(rt)),
         registration_error: RUNTIME
             .get()
             .and_then(|rt| rt.registration_error.lock().ok()?.clone()),

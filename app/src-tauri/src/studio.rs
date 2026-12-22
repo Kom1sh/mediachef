@@ -79,6 +79,17 @@ pub struct Studio {
     render: Mutex<()>,
 }
 impl Studio {
+    #[cfg(target_os = "macos")]
+    pub(crate) fn idle_input(
+        &self,
+    ) -> Result<std::sync::MutexGuard<'_, Option<mic::Recorder>>, String> {
+        let slot = self.recorder.try_lock().map_err(|_| "Busy")?;
+        if slot.is_some() {
+            return Err("Recording".into());
+        }
+        Ok(slot)
+    }
+
     fn output(&self, ext: &str) -> Result<PathBuf, String> {
         let mut dir = self.previews.lock().map_err(human)?;
         if dir.is_none() {
