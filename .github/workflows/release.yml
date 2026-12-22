@@ -409,7 +409,7 @@ jobs:
 
   telegram:
     needs: updater
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-')
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-') && github.ref_name != 'v1.0.3'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
